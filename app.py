@@ -24,12 +24,13 @@ from database import init_db
 # =========================================================
 
 app = Flask(__name__)
+init_db()
 
 app.secret_key = "ats_ai_secret_key_change_this_later"
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 
-DATABASE = os.path.join(BASE_DIR, "ats.db")
+DATABASE = os.path.join(BASE_DIR, "database.db")
 
 UPLOAD_FOLDER = os.path.join(BASE_DIR, "uploads")
 
