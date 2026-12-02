@@ -1,210 +1,556 @@
-{% extends 'base.html' %}
+
+{% extends "base.html" %}
+
+{% block title %}Recruiter Overview | ATS.AI{% endblock %}
 
 {% block content %}
 
-<div class="glass-card mb-4">
+<div class="page-shell">
 
-<h2>👨‍💼 Recruiter Dashboard</h2>
+    <!-- Header -->
+    <div class="page-header">
+        <div>
+            <span class="eyebrow">RECRUITMENT COMMAND CENTER</span>
+            <h1>Recruiter Overview</h1>
+            <p>Monitor your hiring pipeline, candidates, and recruitment activity.</p>
+        </div>
 
-<p style="color:#94a3b8;">
-    Manage jobs, applications, resumes and candidate hiring decisions.
-</p>
-
-</div>
-
-<div class="row">
-
-<div class="col-md-3 mb-3">
-    <div class="glass-card text-center">
-        <h5>💼 Total Jobs</h5>
-        <h2>{{ total_jobs }}</h2>
+        <div class="page-header-actions">
+            <a href="{{ url_for('add_job') }}" class="btn btn-primary">
+                <i class="fas fa-plus"></i>
+                Create Job
+            </a>
+        </div>
     </div>
-</div>
 
-<div class="col-md-3 mb-3">
-    <div class="glass-card text-center">
-        <h5>📄 Applications</h5>
-        <h2>{{ total_applications }}</h2>
+    <!-- KPI Cards -->
+    <div class="kpi-grid">
+
+        <div class="kpi-card">
+            <div class="kpi-icon cyan">
+                <i class="fas fa-briefcase"></i>
+            </div>
+
+            <div class="kpi-content">
+                <span>Open Jobs</span>
+                <strong>{{ total_jobs }}</strong>
+                <small>Active positions</small>
+            </div>
+        </div>
+
+        <div class="kpi-card">
+            <div class="kpi-icon violet">
+                <i class="fas fa-file-user"></i>
+            </div>
+
+            <div class="kpi-content">
+                <span>Applications</span>
+                <strong>{{ total_applications }}</strong>
+                <small>Total received</small>
+            </div>
+        </div>
+
+        <div class="kpi-card">
+            <div class="kpi-icon blue">
+                <i class="fas fa-users"></i>
+            </div>
+
+            <div class="kpi-content">
+                <span>Candidates</span>
+                <strong>{{ total_candidates }}</strong>
+                <small>In talent pool</small>
+            </div>
+        </div>
+
+        <div class="kpi-card">
+            <div class="kpi-icon green">
+                <i class="fas fa-user-check"></i>
+            </div>
+
+            <div class="kpi-content">
+                <span>Shortlisted</span>
+                <strong>{{ shortlisted }}</strong>
+                <small>Ready for review</small>
+            </div>
+        </div>
+
     </div>
-</div>
 
-<div class="col-md-3 mb-3">
-    <div class="glass-card text-center">
-        <h5>👥 Candidates</h5>
-        <h2>{{ total_users }}</h2>
+
+    <!-- Main Dashboard Grid -->
+    <div class="dashboard-grid">
+
+        <!-- Recruitment Pipeline -->
+        <section class="dashboard-card pipeline-card">
+
+            <div class="card-heading">
+                <div>
+                    <span class="section-label">HIRING FUNNEL</span>
+                    <h2>Recruitment Pipeline</h2>
+                </div>
+
+                <span class="live-indicator">
+                    <span></span> Live
+                </span>
+            </div>
+
+            <div class="pipeline">
+
+                <!-- Applied -->
+                <div class="pipeline-step">
+
+                    <div class="pipeline-top">
+                        <div class="pipeline-icon">
+                            <i class="fas fa-inbox"></i>
+                        </div>
+
+                        <div>
+                            <span>Applied</span>
+                            <strong>{{ total_applications }}</strong>
+                        </div>
+                    </div>
+
+                    <div class="pipeline-track">
+                        <div
+                            class="pipeline-fill"
+                            style="width: 100%;">
+                        </div>
+                    </div>
+
+                </div>
+
+
+                <!-- Shortlisted -->
+                <div class="pipeline-step">
+
+                    <div class="pipeline-top">
+                        <div class="pipeline-icon">
+                            <i class="fas fa-filter"></i>
+                        </div>
+
+                        <div>
+                            <span>Shortlisted</span>
+                            <strong>{{ shortlisted }}</strong>
+                        </div>
+                    </div>
+
+                    <div class="pipeline-track">
+                        <div
+                            class="pipeline-fill"
+                            style="width:
+                            {% if total_applications > 0 %}
+                                {{ (shortlisted / total_applications * 100)|round|int }}
+                            {% else %}
+                                0
+                            {% endif %}%;">
+                        </div>
+                    </div>
+
+                </div>
+
+
+                <!-- Interviewed -->
+                <div class="pipeline-step">
+
+                    <div class="pipeline-top">
+                        <div class="pipeline-icon">
+                            <i class="fas fa-comments"></i>
+                        </div>
+
+                        <div>
+                            <span>Interviewed</span>
+                            <strong>{{ interviewed }}</strong>
+                        </div>
+                    </div>
+
+                    <div class="pipeline-track">
+                        <div
+                            class="pipeline-fill"
+                            style="width:
+                            {% if total_applications > 0 %}
+                                {{ (interviewed / total_applications * 100)|round|int }}
+                            {% else %}
+                                0
+                            {% endif %}%;">
+                        </div>
+                    </div>
+
+                </div>
+
+
+                <!-- Selected -->
+                <div class="pipeline-step">
+
+                    <div class="pipeline-top">
+                        <div class="pipeline-icon selected-icon">
+                            <i class="fas fa-check"></i>
+                        </div>
+
+                        <div>
+                            <span>Selected</span>
+                            <strong>{{ selected }}</strong>
+                        </div>
+                    </div>
+
+                    <div class="pipeline-track">
+                        <div
+                            class="pipeline-fill selected-fill"
+                            style="width:
+                            {% if total_applications > 0 %}
+                                {{ (selected / total_applications * 100)|round|int }}
+                            {% else %}
+                                0
+                            {% endif %}%;">
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- Hiring Pulse -->
+        <section class="dashboard-card pulse-card">
+
+            <div class="card-heading">
+                <div>
+                    <span class="section-label">HIRING PULSE</span>
+                    <h2>Pipeline Health</h2>
+                </div>
+            </div>
+
+            <div class="pulse-main">
+
+                <div class="pulse-ring">
+                    <div class="pulse-ring-inner">
+                        <strong>
+                            {% if total_applications > 0 %}
+                                {{ (selected / total_applications * 100)|round|int }}%
+                            {% else %}
+                                0%
+                            {% endif %}
+                        </strong>
+                        <span>conversion</span>
+                    </div>
+                </div>
+
+                <div class="pulse-details">
+
+                    <div class="pulse-stat">
+                        <span>
+                            <i class="fas fa-filter"></i>
+                            Shortlist rate
+                        </span>
+
+                        <strong>
+                            {% if total_applications > 0 %}
+                                {{ (shortlisted / total_applications * 100)|round|int }}%
+                            {% else %}
+                                0%
+                            {% endif %}
+                        </strong>
+                    </div>
+
+                    <div class="pulse-stat">
+                        <span>
+                            <i class="fas fa-comments"></i>
+                            Interview rate
+                        </span>
+
+                        <strong>
+                            {% if total_applications > 0 %}
+                                {{ (interviewed / total_applications * 100)|round|int }}%
+                            {% else %}
+                                0%
+                            {% endif %}
+                        </strong>
+                    </div>
+
+                    <div class="pulse-stat">
+                        <span>
+                            <i class="fas fa-check-circle"></i>
+                            Selected
+                        </span>
+
+                        <strong>{{ selected }}</strong>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
     </div>
-</div>
 
-<div class="col-md-3 mb-3">
-    <div class="glass-card text-center">
-        <h5>⭐ Shortlisted</h5>
-        <h2>{{ shortlisted }}</h2>
-    </div>
-</div>
 
-</div>
+    <!-- Recent Applications -->
+    <section class="dashboard-card recent-card">
 
-<div class="glass-card mt-4">
+        <div class="card-heading">
 
-<h3>📋 Applications</h3>
+            <div>
+                <span class="section-label">RECENT ACTIVITY</span>
+                <h2>Latest Applications</h2>
+            </div>
 
-<form method="GET"
-      action="/recruiter_dashboard"
-      class="mb-4">
+            <a href="{{ url_for('recruiter_applications') }}" class="text-link">
+                View all
+                <i class="fas fa-arrow-right"></i>
+            </a>
 
-    <input
-        type="text"
-        name="search"
-        value="{{ search }}"
-        class="form-control"
-        placeholder="🔍 Search candidates">
+        </div>
 
-</form>
 
-<table class="table table-hover">
+        {% if recent_applications %}
 
-    <thead>
+        <div class="table-wrap">
 
-        <tr>
-            <th>ID</th>
-            <th>Applicant</th>
-            <th>Job</th>
-            <th>Status</th>
-            <th>Actions</th>
-        </tr>
+            <table class="ats-table">
 
-    </thead>
+                <thead>
+                    <tr>
+                        <th>Candidate</th>
+                        <th>Position</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
 
-    <tbody>
+                <tbody>
 
-        {% for app in applications %}
+                    {% for app in recent_applications %}
 
-        <tr>
+                    <tr>
 
-            <td>{{ app[0] }}</td>
+                        <td>
+                            <div class="candidate-cell">
 
-            <td>
-                <strong>{{ app[1] }}</strong>
-            </td>
+                                <div class="candidate-avatar">
+                                    {{ app[1][0]|upper }}
+                                </div>
 
-            <td>{{ app[2] }}</td>
+                                <div>
+                                    <strong>{{ app[1] }}</strong>
+                                    <span>Candidate</span>
+                                </div>
 
-            <td>
+                            </div>
+                        </td>
 
-                {% if app[3] == "Selected" %}
 
-                    <span class="badge bg-success">
-                        {{ app[3] }}
-                    </span>
+                        <td>
+                            <span class="position-name">
+                                {{ app[2] }}
+                            </span>
+                        </td>
 
-                {% elif app[3] == "Rejected" %}
 
-                    <span class="badge bg-danger">
-                        {{ app[3] }}
-                    </span>
+                        <td>
 
-                {% else %}
+                            {% if app[3] == 'Shortlisted' %}
+                                <span class="status-badge shortlisted">
+                                    <span></span> Shortlisted
+                                </span>
 
-                    <span class="badge bg-warning text-dark">
-                        {{ app[3] }}
-                    </span>
+                            {% elif app[3] == 'Interviewed' %}
+                                <span class="status-badge interviewed">
+                                    <span></span> Interviewed
+                                </span>
 
-                {% endif %}
+                            {% elif app[3] == 'Selected' %}
+                                <span class="status-badge selected">
+                                    <span></span> Selected
+                                </span>
 
-            </td>
+                            {% elif app[3] == 'Rejected' %}
+                                <span class="status-badge rejected">
+                                    <span></span> Rejected
+                                </span>
 
-            <td>
+                            {% else %}
+                                <span class="status-badge pending">
+                                    <span></span> Pending
+                                </span>
+                            {% endif %}
 
-                <a href="/view_resumes"
-                   class="btn btn-info btn-sm">
+                        </td>
 
-                    Resume
 
+                        <td>
+
+                            <a
+                                href="{{ url_for('recruiter_applications') }}"
+                                class="table-action">
+                                Review
+                                <i class="fas fa-arrow-right"></i>
+                            </a>
+
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        {% else %}
+
+        <div class="empty-state">
+
+            <div class="empty-icon">
+                <i class="fas fa-inbox"></i>
+            </div>
+
+            <h3>No applications yet</h3>
+
+            <p>
+                Applications from candidates will appear here once they start applying.
+            </p>
+
+            <a href="{{ url_for('add_job') }}" class="btn btn-primary">
+                <i class="fas fa-plus"></i>
+                Create your first job
+            </a>
+
+        </div>
+
+        {% endif %}
+
+    </section>
+
+
+    <!-- Bottom Grid -->
+    <div class="dashboard-grid bottom-grid">
+
+        <!-- Quick Actions -->
+        <section class="dashboard-card">
+
+            <div class="card-heading">
+                <div>
+                    <span class="section-label">WORKSPACE</span>
+                    <h2>Quick Actions</h2>
+                </div>
+            </div>
+
+            <div class="quick-actions">
+
+                <a href="{{ url_for('add_job') }}" class="quick-action">
+                    <div class="quick-icon cyan">
+                        <i class="fas fa-plus"></i>
+                    </div>
+
+                    <div>
+                        <strong>Create Job</strong>
+                        <span>Open a new position</span>
+                    </div>
+
+                    <i class="fas fa-arrow-right arrow"></i>
                 </a>
 
-                <a href="/update_status/{{ app[0] }}/Shortlisted"
-                   class="btn btn-success btn-sm">
 
-                    Shortlist
+                <a href="{{ url_for('ai_ranking') }}" class="quick-action">
+                    <div class="quick-icon violet">
+                        <i class="fas fa-brain"></i>
+                    </div>
 
+                    <div>
+                        <strong>AI Ranking</strong>
+                        <span>Review top candidates</span>
+                    </div>
+
+                    <i class="fas fa-arrow-right arrow"></i>
                 </a>
 
-                <a href="/update_status/{{ app[0] }}/Rejected"
-                   class="btn btn-danger btn-sm">
 
-                    Reject
+                <a href="{{ url_for('view_resumes') }}" class="quick-action">
+                    <div class="quick-icon blue">
+                        <i class="fas fa-folder-open"></i>
+                    </div>
 
+                    <div>
+                        <strong>Resume Library</strong>
+                        <span>Browse candidate resumes</span>
+                    </div>
+
+                    <i class="fas fa-arrow-right arrow"></i>
                 </a>
 
-                <a href="/update_status/{{ app[0] }}/Selected"
-                   class="btn btn-primary btn-sm">
 
-                    Select
+                <a href="{{ url_for('interviews') }}" class="quick-action">
+                    <div class="quick-icon green">
+                        <i class="fas fa-calendar-check"></i>
+                    </div>
 
+                    <div>
+                        <strong>Interviews</strong>
+                        <span>Manage interview schedule</span>
+                    </div>
+
+                    <i class="fas fa-arrow-right arrow"></i>
                 </a>
-                <a href="/schedule_interview/{{ app[0] }}"
-                   class="btn btn-warning btn-sm">
 
-                   Interview
+            </div>
 
-                 </a>
-            </td>
+        </section>
 
-        </tr>
 
-        {% endfor %}
+        <!-- AI Insight -->
+        <section class="dashboard-card ai-insight-card">
 
-    </tbody>
+            <div class="ai-insight-header">
 
-</table>
+                <div class="ai-badge">
+                    <i class="fas fa-sparkles"></i>
+                    AI INSIGHT
+                </div>
+
+                <div class="ai-pulse"></div>
+
+            </div>
+
+            <h2>Keep your hiring pipeline moving</h2>
+
+            <p>
+                Review shortlisted candidates first, then move qualified applicants
+                into interviews to keep your recruitment cycle efficient.
+            </p>
+
+            <div class="ai-metrics">
+
+                <div>
+                    <strong>{{ shortlisted }}</strong>
+                    <span>Shortlisted</span>
+                </div>
+
+                <div>
+                    <strong>{{ interviewed }}</strong>
+                    <span>Interviews</span>
+                </div>
+
+                <div>
+                    <strong>{{ selected }}</strong>
+                    <span>Selected</span>
+                </div>
+
+            </div>
+
+            <a href="{{ url_for('ai_ranking') }}" class="ai-action">
+                Open AI Ranking
+                <i class="fas fa-arrow-right"></i>
+            </a>
+
+        </section>
+
+    </div>
 
 </div>
-
-<br>
-
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-
-<div class="glass-card">
-<h3>📊 Recruitment Analytics</h3>
-
-<canvas id="analyticsChart"></canvas>
-
-</div>
-
-<script>
-
-const ctx = document.getElementById('analyticsChart');
-
-new Chart(ctx, {
-
-    type: 'bar',
-
-    data: {
-
-        labels: [
-            'Jobs',
-            'Applications',
-            'Candidates',
-            'Shortlisted'
-        ],
-
-        datasets: [{
-
-            label: 'ATS Analytics',
-
-            data: [
-                {{ total_jobs }},
-                {{ total_applications }},
-                {{ total_users }},
-                {{ shortlisted }}
-            ]
-
-        }]
-
-    }
-
-});
-
-</script>
 
 {% endblock %}
+

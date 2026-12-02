@@ -1,77 +1,672 @@
-{% extends 'base.html' %}
+
+{% extends "base.html" %}
+
+{% block title %}Resume Library | ATS.AI{% endblock %}
+
+{% block page_heading %}
+Resume Library
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .resume-page {
+        max-width: 1400px;
+        margin: 0 auto;
+    }
+
+    .page-intro {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+        gap: 20px;
+        margin-bottom: 24px;
+    }
+
+    .page-intro h1 {
+        margin: 0 0 7px;
+        font-size: 28px;
+        color: var(--text);
+        letter-spacing: -0.6px;
+    }
+
+    .page-intro p {
+        margin: 0;
+        color: var(--muted);
+        font-size: 14px;
+    }
+
+    .resume-count {
+        background: var(--cyan-soft);
+        color: var(--cyan-dark);
+        border: 1px solid #c9f0f4;
+        padding: 9px 14px;
+        border-radius: 10px;
+        font-size: 13px;
+        font-weight: 700;
+    }
+
+    /* Summary */
+    .resume-summary {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 16px;
+        margin-bottom: 22px;
+    }
+
+    .summary-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 18px;
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        box-shadow: var(--shadow-sm);
+    }
+
+    .summary-icon {
+        width: 42px;
+        height: 42px;
+        border-radius: 11px;
+        display: grid;
+        place-items: center;
+        font-size: 17px;
+        font-weight: 800;
+        background: var(--surface-2);
+        color: var(--violet);
+    }
+
+    .summary-card:nth-child(2) .summary-icon {
+        color: var(--cyan-dark);
+        background: var(--cyan-soft);
+    }
+
+    .summary-card:nth-child(3) .summary-icon {
+        color: var(--success);
+        background: var(--success-soft);
+    }
+
+    .summary-label {
+        color: var(--muted);
+        font-size: 12px;
+        margin-bottom: 3px;
+    }
+
+    .summary-value {
+        color: var(--text);
+        font-size: 21px;
+        font-weight: 800;
+    }
+
+    /* Toolbar */
+    .resume-toolbar {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 14px;
+        display: flex;
+        gap: 12px;
+        margin-bottom: 16px;
+        box-shadow: var(--shadow-sm);
+    }
+
+    .resume-search {
+        flex: 1;
+        position: relative;
+    }
+
+    .resume-search span {
+        position: absolute;
+        left: 13px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: var(--muted);
+        font-size: 14px;
+    }
+
+    .resume-search input,
+    .score-filter {
+        width: 100%;
+        height: 42px;
+        border: 1px solid var(--border);
+        border-radius: 9px;
+        background: var(--surface-2);
+        color: var(--text);
+        font-family: inherit;
+        outline: none;
+    }
+
+    .resume-search input {
+        padding: 0 14px 0 38px;
+    }
+
+    .score-filter {
+        width: 180px;
+        padding: 0 12px;
+        cursor: pointer;
+    }
+
+    .resume-search input:focus,
+    .score-filter:focus {
+        border-color: var(--cyan);
+        box-shadow: 0 0 0 3px rgba(22, 199, 217, 0.10);
+    }
+
+    /* Resume list */
+    .resume-panel {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        overflow: hidden;
+        box-shadow: var(--shadow-sm);
+    }
+
+    .resume-panel-header {
+        padding: 17px 20px;
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+
+    .resume-panel-header h2 {
+        margin: 0;
+        font-size: 16px;
+        color: var(--text);
+    }
+
+    .resume-panel-header span {
+        font-size: 12px;
+        color: var(--muted);
+    }
+
+    .resume-list {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .resume-row {
+        display: grid;
+        grid-template-columns: minmax(250px, 1.7fr) minmax(180px, 1fr) 100px 180px;
+        align-items: center;
+        gap: 18px;
+        padding: 17px 20px;
+        border-bottom: 1px solid var(--border);
+        transition: background 0.18s ease;
+    }
+
+    .resume-row:last-child {
+        border-bottom: none;
+    }
+
+    .resume-row:hover {
+        background: #fbfcfe;
+    }
+
+    .candidate-info {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        min-width: 0;
+    }
+
+    .candidate-avatar {
+        width: 42px;
+        height: 42px;
+        min-width: 42px;
+        border-radius: 11px;
+        display: grid;
+        place-items: center;
+        background: var(--navy-900);
+        color: white;
+        font-size: 14px;
+        font-weight: 800;
+    }
+
+    .candidate-name {
+        font-size: 14px;
+        font-weight: 750;
+        color: var(--text);
+        margin-bottom: 4px;
+    }
+
+    .candidate-file {
+        font-size: 12px;
+        color: var(--muted);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        max-width: 250px;
+    }
+
+    .file-info {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        min-width: 0;
+    }
+
+    .file-icon {
+        width: 34px;
+        height: 34px;
+        border-radius: 8px;
+        display: grid;
+        place-items: center;
+        background: var(--violet-soft);
+        color: var(--violet);
+        font-size: 10px;
+        font-weight: 800;
+    }
+
+    .file-name {
+        color: var(--text);
+        font-size: 13px;
+        font-weight: 600;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .score-cell {
+        text-align: center;
+    }
+
+    .score-ring {
+        width: 48px;
+        height: 48px;
+        margin: auto;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        background:
+            conic-gradient(
+                var(--cyan) calc(var(--score) * 1%),
+                #e9eef3 0
+            );
+        position: relative;
+    }
+
+    .score-ring::after {
+        content: "";
+        position: absolute;
+        width: 38px;
+        height: 38px;
+        border-radius: 50%;
+        background: var(--surface);
+    }
+
+    .score-value {
+        position: relative;
+        z-index: 1;
+        font-size: 11px;
+        font-weight: 800;
+        color: var(--text);
+    }
+
+    .score-label {
+        font-size: 10px;
+        color: var(--muted);
+        margin-top: 4px;
+    }
+
+    .resume-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 8px;
+    }
+
+    .resume-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        padding: 8px 11px;
+        border-radius: 8px;
+        border: 1px solid var(--border);
+        background: var(--surface);
+        color: var(--text);
+        text-decoration: none;
+        font-size: 12px;
+        font-weight: 700;
+        transition: 0.18s ease;
+    }
+
+    .resume-btn:hover {
+        border-color: var(--cyan);
+        color: var(--cyan-dark);
+        background: var(--cyan-soft);
+    }
+
+    .resume-btn.primary {
+        background: var(--navy-900);
+        color: white;
+        border-color: var(--navy-900);
+    }
+
+    .resume-btn.primary:hover {
+        background: var(--navy-800);
+        color: white;
+    }
+
+    /* Empty state */
+    .empty-state {
+        padding: 60px 20px;
+        text-align: center;
+        display: none;
+    }
+
+    .empty-icon {
+        width: 54px;
+        height: 54px;
+        border-radius: 14px;
+        background: var(--surface-2);
+        display: grid;
+        place-items: center;
+        margin: 0 auto 14px;
+        color: var(--muted);
+        font-weight: 800;
+    }
+
+    .empty-state h3 {
+        margin: 0 0 6px;
+        color: var(--text);
+        font-size: 16px;
+    }
+
+    .empty-state p {
+        margin: 0;
+        color: var(--muted);
+        font-size: 13px;
+    }
+
+    /* Responsive */
+    @media (max-width: 1000px) {
+        .resume-row {
+            grid-template-columns: 1.5fr 1fr 80px;
+        }
+
+        .resume-actions {
+            grid-column: 1 / -1;
+            justify-content: flex-start;
+            padding-left: 54px;
+        }
+    }
+
+    @media (max-width: 700px) {
+        .resume-summary {
+            grid-template-columns: 1fr;
+        }
+
+        .page-intro {
+            align-items: flex-start;
+            flex-direction: column;
+        }
+
+        .resume-toolbar {
+            flex-direction: column;
+        }
+
+        .score-filter {
+            width: 100%;
+        }
+
+        .resume-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 13px;
+        }
+
+        .candidate-info {
+            width: 100%;
+        }
+
+        .file-info {
+            flex: 1;
+        }
+
+        .score-cell {
+            width: 65px;
+        }
+
+        .resume-actions {
+            width: 100%;
+            padding-left: 0;
+        }
+    }
+</style>
+{% endblock %}
 
 {% block content %}
 
-<div class="glass-card">
+<div class="resume-page">
 
-<h2>📄 Resume Management</h2>
+    <div class="page-intro">
+        <div>
+            <h1>Resume Library</h1>
+            <p>Review candidate resumes and AI screening scores from one workspace.</p>
+        </div>
 
-<p style="color:#94a3b8;">
-    View, download, and manage candidate resumes.
-</p>
+        <div class="resume-count">
+            {{ resumes|length }} Resume{% if resumes|length != 1 %}s{% endif %}
+        </div>
+    </div>
 
-<table class="table table-hover">
+    <!-- Summary -->
+    <div class="resume-summary">
 
-    <thead>
+        <div class="summary-card">
+            <div class="summary-icon">CV</div>
+            <div>
+                <div class="summary-label">Total resumes</div>
+                <div class="summary-value">{{ resumes|length }}</div>
+            </div>
+        </div>
 
-        <tr>
-            <th>ID</th>
-            <th>Candidate</th>
-            <th>Resume</th>
-            <th>AI Score</th>
-            <th>Actions</th>
-        </tr>
+        <div class="summary-card">
+            <div class="summary-icon">AI</div>
+            <div>
+                <div class="summary-label">AI screened</div>
+                <div class="summary-value">{{ resumes|length }}</div>
+            </div>
+        </div>
 
-    </thead>
+        <div class="summary-card">
+            <div class="summary-icon">✓</div>
+            <div>
+                <div class="summary-label">Ready for review</div>
+                <div class="summary-value">{{ resumes|length }}</div>
+            </div>
+        </div>
 
-    <tbody>
+    </div>
 
-        {% for resume in resumes %}
+    <!-- Search -->
+    <div class="resume-toolbar">
 
-        <tr>
+        <div class="resume-search">
+            <span>⌕</span>
+            <input
+                type="text"
+                id="resumeSearch"
+                placeholder="Search candidate or resume filename..."
+                autocomplete="off"
+            >
+        </div>
 
-            <td>{{ resume[0] }}</td>
+        <select id="scoreFilter" class="score-filter">
+            <option value="all">All AI scores</option>
+            <option value="90">90+ score</option>
+            <option value="80">80+ score</option>
+            <option value="70">70+ score</option>
+        </select>
 
-            <td>{{ resume[1] }}</td>
+    </div>
 
-            <td>{{ resume[2] }}</td>
+    <!-- Resume list -->
+    <div class="resume-panel">
 
-            <td>
+        <div class="resume-panel-header">
+            <h2>Candidate Resumes</h2>
+            <span id="resultCount">{{ resumes|length }} results</span>
+        </div>
 
-                <span class="badge bg-success">
-                    {{ resume[3] }}%
-                </span>
+        <div class="resume-list" id="resumeList">
 
-            </td>
+            {% for resume in resumes %}
 
-            <td>
+            <div
+                class="resume-row"
+                data-name="{{ resume[0]|lower }}"
+                data-file="{{ resume[1]|lower }}"
+                data-score="{{ resume[2] }}"
+            >
 
-                <a href="/view_resume/{{ resume[2] }}"
-                   target="_blank"
-                   class="btn btn-info btn-sm">
+                <!-- Candidate -->
+                <div class="candidate-info">
 
-                    👁 View
+                    <div class="candidate-avatar">
+                        {{ resume[0][0]|upper if resume[0] else '?' }}
+                    </div>
 
-                </a>
+                    <div>
+                        <div class="candidate-name">
+                            {{ resume[0] }}
+                        </div>
 
-                <a href="/download_resume/{{ resume[2] }}"
-                   class="btn btn-primary btn-sm">
+                        <div class="candidate-file">
+                            Candidate resume
+                        </div>
+                    </div>
 
-                    ⬇ Download
+                </div>
 
-                </a>
+                <!-- File -->
+                <div class="file-info">
 
-            </td>
+                    <div class="file-icon">
+                        {% if '.' in resume[1] %}
+                            {{ resume[1].split('.')[-1]|upper }}
+                        {% else %}
+                            FILE
+                        {% endif %}
+                    </div>
 
-        </tr>
+                    <div class="file-name" title="{{ resume[1] }}">
+                        {{ resume[1] }}
+                    </div>
 
-        {% endfor %}
+                </div>
 
-    </tbody>
+                <!-- Score -->
+                <div class="score-cell">
 
-</table>
+                    <div
+                        class="score-ring"
+                        style="--score: {{ resume[2] }}"
+                    >
+                        <span class="score-value">
+                            {{ resume[2] }}%
+                        </span>
+                    </div>
+
+                    <div class="score-label">
+                        AI Match
+                    </div>
+
+                </div>
+
+                <!-- Actions -->
+                <div class="resume-actions">
+
+                    <a
+                        href="{{ url_for('view_resume', filename=resume[1]) }}"
+                        class="resume-btn"
+                        target="_blank"
+                    >
+                        View
+                    </a>
+
+                    <a
+                        href="{{ url_for('download_resume', filename=resume[1]) }}"
+                        class="resume-btn primary"
+                    >
+                        Download
+                    </a>
+
+                </div>
+
+            </div>
+
+            {% else %}
+
+            <div class="empty-state" style="display:block;">
+                <div class="empty-icon">CV</div>
+                <h3>No resumes available</h3>
+                <p>Candidate resumes will appear here once they are uploaded.</p>
+            </div>
+
+            {% endfor %}
+
+        </div>
+
+        <div class="empty-state" id="noResults">
+            <div class="empty-icon">⌕</div>
+            <h3>No matching resumes</h3>
+            <p>Try a different candidate name, filename, or AI score.</p>
+        </div>
+
+    </div>
 
 </div>
 
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    const searchInput = document.getElementById("resumeSearch");
+    const scoreFilter = document.getElementById("scoreFilter");
+    const rows = Array.from(document.querySelectorAll(".resume-row"));
+    const noResults = document.getElementById("noResults");
+    const resultCount = document.getElementById("resultCount");
+
+    function filterResumes() {
+        const search = searchInput.value.toLowerCase().trim();
+        const minimumScore = scoreFilter.value === "all"
+            ? 0
+            : Number(scoreFilter.value);
+
+        let visible = 0;
+
+        rows.forEach(row => {
+            const name = row.dataset.name || "";
+            const file = row.dataset.file || "";
+            const score = Number(row.dataset.score || 0);
+
+            const matchesSearch =
+                name.includes(search) ||
+                file.includes(search);
+
+            const matchesScore = score >= minimumScore;
+
+            if (matchesSearch && matchesScore) {
+                row.style.display = "";
+                visible++;
+            } else {
+                row.style.display = "none";
+            }
+        });
+
+        resultCount.textContent =
+            visible + (visible === 1 ? " result" : " results");
+
+        noResults.style.display =
+            visible === 0 && rows.length > 0
+                ? "block"
+                : "none";
+    }
+
+    searchInput.addEventListener("input", filterResumes);
+    scoreFilter.addEventListener("change", filterResumes);
+</script>
 {% endblock %}
 

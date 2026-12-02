@@ -1,194 +1,824 @@
-{% extends 'base.html' %}
+
+{% extends "base.html" %}
+
+{% block title %}Apply for {{ job[1] }} | ATS.AI{% endblock %}
+{% block page_heading %}Apply for Job{% endblock %}
 
 {% block content %}
 
-<style>
+<div class="apply-page">
 
-.apply-card{
-    max-width:850px;
-    margin:auto;
-    border:none;
-    border-radius:18px;
-    overflow:hidden;
-    box-shadow:0 15px 35px rgba(0,0,0,.12);
-}
+    <!-- Header -->
 
-.apply-header{
-    background:linear-gradient(135deg,#4f46e5,#7c3aed);
-    color:white;
-    padding:25px;
-}
-
-.apply-header h2{
-    margin:0;
-    font-weight:600;
-}
-
-.apply-header p{
-    margin-top:5px;
-    opacity:.9;
-}
-
-.job-info{
-    background:#f8f7ff;
-    border-left:5px solid #7c3aed;
-    border-radius:12px;
-    padding:20px;
-    margin-bottom:25px;
-}
-
-.job-info h3{
-    margin-bottom:8px;
-    color:#333;
-}
-
-.company{
-    color:#7c3aed;
-    font-weight:600;
-    margin-bottom:15px;
-}
-
-.form-label{
-    font-weight:600;
-    color:#444;
-}
-
-.form-control{
-    border-radius:10px;
-    padding:12px;
-    border:1px solid #ddd;
-    transition:.3s;
-}
-
-.form-control:focus{
-    border-color:#7c3aed;
-    box-shadow:0 0 10px rgba(124,58,237,.25);
-}
-
-textarea{
-    resize:none;
-}
-
-.btn-submit{
-    background:linear-gradient(135deg,#4f46e5,#7c3aed);
-    color:white;
-    border:none;
-    border-radius:10px;
-    padding:12px 28px;
-    font-weight:600;
-    transition:.3s;
-}
-
-.btn-submit:hover{
-    transform:translateY(-2px);
-    box-shadow:0 8px 18px rgba(124,58,237,.3);
-    color:white;
-}
-
-.btn-back{
-    border-radius:10px;
-    padding:12px 25px;
-}
-
-.icon{
-    color:#7c3aed;
-    margin-right:8px;
-}
-
-</style>
-
-<div class="card apply-card">
-
-    <div class="apply-header">
-
-        <h2>
-            <i class="fas fa-paper-plane"></i>
-            Apply for Job
-        </h2>
-
-        <p>
-            Complete the application form below.
-        </p>
-
-    </div>
-
-    <div class="card-body p-4">
-
-        <div class="job-info">
-
-            <h3>{{ job[1] }}</h3>
-
-            <div class="company">
-                <i class="fas fa-building"></i>
-                {{ job[2] }}
-            </div>
-
-            <h5>
-                <i class="fas fa-align-left icon"></i>
-                Job Description
-            </h5>
-
-            <p>
-                {{ job[3] }}
-            </p>
-
+    <div class="page-intro">
+        <div>
+            <span class="eyebrow">JOB APPLICATION</span>
+            <h1>Apply for this position</h1>
+            <p>Complete your application and submit your profile for consideration.</p>
         </div>
 
-        <form method="POST">
+        <a href="{{ url_for('job_details', job_id=job[0]) }}" class="btn btn-secondary">
+            ← Job Details
+        </a>
+    </div>
 
-            <div class="mb-4">
 
-                <label class="form-label">
-                    <i class="fas fa-user icon"></i>
-                    Applicant Name
-                </label>
+    <div class="apply-layout">
 
-                <input
-                    type="text"
-                    class="form-control"
-                    value="{{ session['name'] }}"
-                    readonly>
+        <!-- LEFT: JOB SUMMARY -->
 
+        <aside class="job-summary card">
+
+            <div class="company-mark">
+                {{ job[2][:1]|upper }}
             </div>
 
-            <div class="mb-4">
+            <span class="job-status">
+                <span></span>
+                OPEN POSITION
+            </span>
 
-                <label class="form-label">
-                    <i class="fas fa-envelope-open-text icon"></i>
-                    Cover Letter
-                </label>
+            <h2>{{ job[1] }}</h2>
 
-                <textarea
-                    class="form-control"
-                    rows="6"
-                    name="cover_letter"
-                    placeholder="Introduce yourself and explain why you're a good fit for this role..."
-                    required></textarea>
+            <p class="company-name">
+                {{ job[2] }}
+            </p>
 
+            <div class="summary-divider"></div>
+
+            <div class="summary-item">
+                <span class="summary-icon">▣</span>
+                <div>
+                    <small>POSITION</small>
+                    <strong>{{ job[1] }}</strong>
+                </div>
             </div>
 
-            <button
-                type="submit"
-                class="btn btn-submit">
+            <div class="summary-item">
+                <span class="summary-icon">✦</span>
+                <div>
+                    <small>SCREENING</small>
+                    <strong>AI-assisted review</strong>
+                </div>
+            </div>
 
-                <i class="fas fa-paper-plane"></i>
-                Submit Application
+            <div class="summary-item">
+                <span class="summary-icon">✓</span>
+                <div>
+                    <small>APPLICATION</small>
+                    <strong>Quick application</strong>
+                </div>
+            </div>
 
-            </button>
+            <div class="job-summary-note">
+                <span>i</span>
+                <p>
+                    Make sure your profile and resume accurately represent
+                    your skills and experience.
+                </p>
+            </div>
 
-            <a
-                href="/jobs"
-                class="btn btn-outline-secondary btn-back ms-2">
+        </aside>
 
-                <i class="fas fa-arrow-left"></i>
-                Back to Jobs
 
-            </a>
+        <!-- RIGHT: APPLICATION -->
 
-        </form>
+        <section class="card application-form-card">
+
+            <div class="card-header">
+                <div>
+                    <span class="eyebrow">STEP 01</span>
+                    <h2>Your application</h2>
+                    <p>Enter your details below to apply.</p>
+                </div>
+
+                <div class="application-progress">
+                    <div class="progress-track">
+                        <div class="progress-value"></div>
+                    </div>
+                    <span>Ready to submit</span>
+                </div>
+            </div>
+
+
+            <form
+                method="POST"
+                action="{{ url_for('apply', job_id=job[0]) }}"
+                id="applicationForm"
+            >
+
+                <!-- Applicant -->
+
+                <div class="form-section">
+
+                    <div class="section-heading">
+                        <span class="section-number">01</span>
+
+                        <div>
+                            <strong>Applicant information</strong>
+                            <small>Your registered account information</small>
+                        </div>
+                    </div>
+
+
+                    <div class="profile-preview">
+
+                        <div class="profile-avatar">
+                            {{ session.get('name', 'A')[:1]|upper }}
+                        </div>
+
+                        <div>
+                            <strong>{{ session.get('name', 'Applicant') }}</strong>
+                            <span>Registered applicant</span>
+                        </div>
+
+                        <div class="verified-pill">
+                            ✓ Profile
+                        </div>
+
+                    </div>
+
+                    <input
+                        type="hidden"
+                        name="applicant_name"
+                        value="{{ session.get('name', '') }}"
+                    >
+
+                </div>
+
+
+                <!-- Position -->
+
+                <div class="form-section">
+
+                    <div class="section-heading">
+                        <span class="section-number">02</span>
+
+                        <div>
+                            <strong>Application position</strong>
+                            <small>Confirm the role you are applying for</small>
+                        </div>
+                    </div>
+
+
+                    <div class="selected-job">
+
+                        <div class="selected-job-icon">
+                            {{ job[2][:1]|upper }}
+                        </div>
+
+                        <div class="selected-job-info">
+                            <strong>{{ job[1] }}</strong>
+                            <span>{{ job[2] }}</span>
+                        </div>
+
+                        <span class="selected-check">✓</span>
+
+                    </div>
+
+                    <input
+                        type="hidden"
+                        name="job_title"
+                        value="{{ job[1] }}"
+                    >
+
+                </div>
+
+
+                <!-- Description -->
+
+                <div class="form-section">
+
+                    <div class="section-heading">
+                        <span class="section-number">03</span>
+
+                        <div>
+                            <strong>Why you're a good fit</strong>
+                            <small>Review the role before submitting</small>
+                        </div>
+                    </div>
+
+
+                    <div class="role-description">
+                        <div class="description-label">
+                            <span>JOB DESCRIPTION</span>
+                        </div>
+
+                        <p>
+                            {{ job[3] }}
+                        </p>
+                    </div>
+
+                </div>
+
+
+                <!-- Submit -->
+
+                <div class="submit-area">
+
+                    <div class="submit-info">
+                        <span class="submit-icon">✓</span>
+
+                        <div>
+                            <strong>Ready to apply?</strong>
+                            <p>
+                                Your application will be sent to the recruiter
+                                for review.
+                            </p>
+                        </div>
+                    </div>
+
+                    <button
+                        type="submit"
+                        class="btn btn-primary submit-button"
+                        id="submitButton"
+                    >
+                        Submit Application
+                        <span>→</span>
+                    </button>
+
+                </div>
+
+            </form>
+
+        </section>
 
     </div>
 
 </div>
 
+
+<style>
+
+/* Layout */
+
+.apply-layout {
+    display: grid;
+    grid-template-columns: 300px minmax(0, 1fr);
+    gap: 22px;
+    align-items: start;
+}
+
+
+/* Job summary */
+
+.job-summary {
+    padding: 24px;
+    position: sticky;
+    top: 24px;
+}
+
+.company-mark {
+    width: 52px;
+    height: 52px;
+
+    display: grid;
+    place-items: center;
+
+    margin-bottom: 15px;
+
+    border-radius: 13px;
+
+    background: var(--violet-soft);
+    color: var(--violet);
+
+    font-size: 19px;
+    font-weight: 800;
+}
+
+.job-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+
+    color: var(--success);
+
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: .07em;
+}
+
+.job-status span {
+    width: 6px;
+    height: 6px;
+
+    border-radius: 50%;
+    background: var(--success);
+}
+
+.job-summary h2 {
+    margin: 13px 0 4px;
+
+    font-size: 19px;
+    line-height: 1.35;
+}
+
+.company-name {
+    margin: 0;
+
+    color: var(--muted);
+
+    font-size: 12px;
+}
+
+.summary-divider {
+    height: 1px;
+
+    margin: 20px 0;
+
+    background: var(--border);
+}
+
+.summary-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    margin-bottom: 16px;
+}
+
+.summary-icon {
+    width: 31px;
+    height: 31px;
+
+    flex: 0 0 auto;
+
+    display: grid;
+    place-items: center;
+
+    border-radius: 8px;
+
+    background: var(--surface-2);
+    color: var(--cyan-dark);
+
+    font-size: 12px;
+}
+
+.summary-item small {
+    display: block;
+
+    color: var(--muted);
+
+    font-size: 8px;
+    font-weight: 800;
+    letter-spacing: .07em;
+}
+
+.summary-item strong {
+    display: block;
+
+    margin-top: 2px;
+
+    color: var(--text);
+
+    font-size: 11px;
+}
+
+.job-summary-note {
+    display: flex;
+    gap: 9px;
+
+    margin-top: 20px;
+    padding: 12px;
+
+    border-radius: 9px;
+
+    background: var(--cyan-soft);
+}
+
+.job-summary-note span {
+    width: 18px;
+    height: 18px;
+
+    flex: 0 0 auto;
+
+    display: grid;
+    place-items: center;
+
+    border-radius: 50%;
+
+    background: white;
+    color: var(--cyan-dark);
+
+    font-size: 10px;
+    font-weight: 800;
+}
+
+.job-summary-note p {
+    margin: 0;
+
+    color: #52727a;
+
+    font-size: 10px;
+    line-height: 1.55;
+}
+
+
+/* Application card */
+
+.application-form-card {
+    overflow: hidden;
+}
+
+.application-form-card > .card-header {
+    padding: 24px;
+
+    margin: 0;
+
+    border-bottom: 1px solid var(--border);
+}
+
+.application-form-card .card-header h2 {
+    margin-top: 4px;
+}
+
+.application-form-card .card-header p {
+    margin-top: 4px;
+}
+
+
+/* Progress */
+
+.application-progress {
+    min-width: 120px;
+    text-align: right;
+}
+
+.progress-track {
+    width: 120px;
+    height: 5px;
+
+    margin-left: auto;
+    margin-bottom: 6px;
+
+    overflow: hidden;
+
+    border-radius: 10px;
+
+    background: #edf0f5;
+}
+
+.progress-value {
+    width: 100%;
+    height: 100%;
+
+    border-radius: inherit;
+
+    background: var(--cyan);
+}
+
+.application-progress span {
+    color: var(--success);
+
+    font-size: 9px;
+    font-weight: 700;
+}
+
+
+/* Sections */
+
+.form-section {
+    padding: 25px;
+
+    border-bottom: 1px solid var(--border);
+}
+
+.section-heading {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+
+    margin-bottom: 18px;
+}
+
+.section-number {
+    width: 32px;
+    height: 32px;
+
+    display: grid;
+    place-items: center;
+
+    border-radius: 9px;
+
+    background: var(--cyan-soft);
+    color: var(--cyan-dark);
+
+    font-size: 10px;
+    font-weight: 800;
+}
+
+.section-heading strong {
+    display: block;
+
+    color: var(--text);
+
+    font-size: 13px;
+}
+
+.section-heading small {
+    display: block;
+
+    margin-top: 3px;
+
+    color: var(--muted);
+
+    font-size: 10px;
+}
+
+
+/* Profile */
+
+.profile-preview {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+
+    padding: 13px;
+
+    border: 1px solid var(--border);
+    border-radius: 10px;
+
+    background: var(--surface-2);
+}
+
+.profile-avatar {
+    width: 39px;
+    height: 39px;
+
+    display: grid;
+    place-items: center;
+
+    border-radius: 10px;
+
+    background: var(--navy-900);
+    color: white;
+
+    font-size: 12px;
+    font-weight: 800;
+}
+
+.profile-preview strong {
+    display: block;
+
+    color: var(--text);
+
+    font-size: 12px;
+}
+
+.profile-preview span {
+    display: block;
+
+    margin-top: 3px;
+
+    color: var(--muted);
+
+    font-size: 10px;
+}
+
+.verified-pill {
+    margin-left: auto;
+
+    padding: 5px 8px;
+
+    border-radius: 6px;
+
+    background: var(--success-soft);
+    color: var(--success) !important;
+
+    font-size: 9px !important;
+    font-weight: 700;
+}
+
+
+/* Selected job */
+
+.selected-job {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    padding: 14px;
+
+    border: 1px solid var(--cyan);
+    border-radius: 10px;
+
+    background: var(--cyan-soft);
+}
+
+.selected-job-icon {
+    width: 40px;
+    height: 40px;
+
+    display: grid;
+    place-items: center;
+
+    border-radius: 10px;
+
+    background: white;
+    color: var(--cyan-dark);
+
+    font-size: 13px;
+    font-weight: 800;
+}
+
+.selected-job-info {
+    min-width: 0;
+}
+
+.selected-job-info strong {
+    display: block;
+
+    color: var(--text);
+
+    font-size: 12px;
+}
+
+.selected-job-info span {
+    display: block;
+
+    margin-top: 3px;
+
+    color: var(--muted);
+
+    font-size: 10px;
+}
+
+.selected-check {
+    margin-left: auto;
+
+    width: 23px;
+    height: 23px;
+
+    display: grid;
+    place-items: center;
+
+    border-radius: 50%;
+
+    background: var(--success);
+    color: white;
+
+    font-size: 10px;
+    font-weight: 800;
+}
+
+
+/* Description */
+
+.role-description {
+    padding: 16px;
+
+    border: 1px solid var(--border);
+    border-radius: 10px;
+
+    background: var(--surface-2);
+}
+
+.description-label {
+    margin-bottom: 9px;
+}
+
+.description-label span {
+    color: var(--muted);
+
+    font-size: 8px;
+    font-weight: 800;
+    letter-spacing: .08em;
+}
+
+.role-description p {
+    margin: 0;
+
+    color: #596579;
+
+    font-size: 12px;
+    line-height: 1.7;
+
+    white-space: pre-line;
+}
+
+
+/* Submit */
+
+.submit-area {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 20px;
+
+    padding: 22px 25px;
+
+    background: var(--surface-2);
+}
+
+.submit-info {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.submit-icon {
+    width: 30px;
+    height: 30px;
+
+    display: grid;
+    place-items: center;
+
+    border-radius: 8px;
+
+    background: var(--success-soft);
+    color: var(--success);
+
+    font-size: 12px;
+    font-weight: 800;
+}
+
+.submit-info strong {
+    display: block;
+
+    color: var(--text);
+
+    font-size: 11px;
+}
+
+.submit-info p {
+    margin: 3px 0 0;
+
+    color: var(--muted);
+
+    font-size: 10px;
+}
+
+.submit-button {
+    min-width: 190px;
+}
+
+
+/* Responsive */
+
+@media (max-width: 850px) {
+
+    .apply-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .job-summary {
+        position: static;
+    }
+
+}
+
+@media (max-width: 600px) {
+
+    .application-form-card > .card-header {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 15px;
+    }
+
+    .application-progress {
+        width: 100%;
+        text-align: left;
+    }
+
+    .progress-track {
+        margin-left: 0;
+    }
+
+    .submit-area {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .submit-button {
+        width: 100%;
+        justify-content: center;
+    }
+
+}
+
+</style>
+
+
+<script>
+
+const applicationForm = document.getElementById("applicationForm");
+const submitButton = document.getElementById("submitButton");
+
+if (applicationForm) {
+
+    applicationForm.addEventListener("submit", function() {
+
+        submitButton.disabled = true;
+
+        submitButton.innerHTML =
+            'Submitting application <span>...</span>';
+
+    });
+
+}
+
+</script>
+
 {% endblock %}
+

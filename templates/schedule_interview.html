@@ -1,109 +1,1115 @@
-{% extends 'base.html' %}
+
+{% extends "base.html" %}
+
+{% block title %}Schedule Interview | ATS.AI{% endblock %}
+{% block page_heading %}Schedule Interview{% endblock %}
 
 {% block content %}
 
-<div class="glass-card">
+<div class="schedule-page">
 
-<h2>📅 Schedule Interview</h2>
+    <!-- Header -->
 
-<form method="POST">
+    <div class="page-intro">
+        <div>
+            <span class="eyebrow">INTERVIEW MANAGEMENT</span>
+            <h1>Schedule interview</h1>
+            <p>Set the interview details and keep the candidate moving through the hiring process.</p>
+        </div>
 
-    <div class="mb-3">
-
-        <label class="form-label">
-            Candidate Name
-        </label>
-
-        <input
-            type="text"
-            class="form-control"
-            value="{{ application[0] }}"
-            readonly>
-
+        <a href="{{ url_for('interviews') }}" class="btn btn-secondary">
+            ← Interviews
+        </a>
     </div>
 
-    <div class="mb-3">
 
-        <label class="form-label">
-            Job Title
-        </label>
+    <div class="schedule-layout">
 
-        <input
-            type="text"
-            class="form-control"
-            value="{{ application[1] }}"
-            readonly>
+        <!-- Main Form -->
+
+        <section class="card schedule-form-card">
+
+            <div class="card-header schedule-header">
+
+                <div>
+                    <span class="eyebrow">STEP 01</span>
+                    <h2>Interview details</h2>
+                    <p>Choose when and how the interview will take place.</p>
+                </div>
+
+                <div class="schedule-status">
+                    <span></span>
+                    Ready
+                </div>
+
+            </div>
+
+
+            <form
+                method="POST"
+                action="{{ url_for('schedule_interview', app_id=app_id) }}"
+                id="scheduleForm"
+            >
+
+                <!-- Candidate -->
+
+                <div class="schedule-section">
+
+                    <div class="section-heading">
+
+                        <span class="section-number">01</span>
+
+                        <div>
+                            <strong>Candidate</strong>
+                            <small>Applicant selected for interview</small>
+                        </div>
+
+                    </div>
+
+
+                    <div class="candidate-preview">
+
+                        <div class="candidate-avatar">
+                            {{ application[0][:1]|upper }}
+                        </div>
+
+                        <div class="candidate-info">
+                            <strong>{{ application[0] }}</strong>
+                            <span>{{ application[1] }}</span>
+                        </div>
+
+                        <div class="candidate-check">
+                            ✓
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- Date and time -->
+
+                <div class="schedule-section">
+
+                    <div class="section-heading">
+
+                        <span class="section-number">02</span>
+
+                        <div>
+                            <strong>Date & time</strong>
+                            <small>Choose a convenient interview slot</small>
+                        </div>
+
+                    </div>
+
+
+                    <div class="form-grid">
+
+                        <div class="form-group">
+
+                            <label for="interview_date">
+                                Interview date
+                            </label>
+
+                            <input
+                                type="date"
+                                id="interview_date"
+                                name="interview_date"
+                                required
+                            >
+
+                        </div>
+
+
+                        <div class="form-group">
+
+                            <label for="interview_time">
+                                Interview time
+                            </label>
+
+                            <input
+                                type="time"
+                                id="interview_time"
+                                name="interview_time"
+                                required
+                            >
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- Mode -->
+
+                <div class="schedule-section">
+
+                    <div class="section-heading">
+
+                        <span class="section-number">03</span>
+
+                        <div>
+                            <strong>Interview format</strong>
+                            <small>Tell the candidate how the interview will happen</small>
+                        </div>
+
+                    </div>
+
+
+                    <div class="mode-options">
+
+                        <label class="mode-option">
+
+                            <input
+                                type="radio"
+                                name="interview_mode"
+                                value="Online"
+                                checked
+                            >
+
+                            <span class="mode-card">
+
+                                <span class="mode-icon online-icon">
+                                    ↗
+                                </span>
+
+                                <span class="mode-text">
+                                    <strong>Online</strong>
+                                    <small>Video interview</small>
+                                </span>
+
+                                <span class="radio-indicator"></span>
+
+                            </span>
+
+                        </label>
+
+
+                        <label class="mode-option">
+
+                            <input
+                                type="radio"
+                                name="interview_mode"
+                                value="In-person"
+                            >
+
+                            <span class="mode-card">
+
+                                <span class="mode-icon office-icon">
+                                    ▣
+                                </span>
+
+                                <span class="mode-text">
+                                    <strong>In-person</strong>
+                                    <small>At the office</small>
+                                </span>
+
+                                <span class="radio-indicator"></span>
+
+                            </span>
+
+                        </label>
+
+                    </div>
+
+                </div>
+
+
+                <!-- Submit -->
+
+                <div class="schedule-submit">
+
+                    <div class="submit-message">
+
+                        <span class="submit-icon">
+                            ✓
+                        </span>
+
+                        <div>
+                            <strong>Ready to schedule</strong>
+                            <p>
+                                The interview will be added to the interview calendar.
+                            </p>
+                        </div>
+
+                    </div>
+
+
+                    <button
+                        type="submit"
+                        class="btn btn-primary"
+                        id="scheduleButton"
+                    >
+                        Schedule Interview
+                        <span>→</span>
+                    </button>
+
+                </div>
+
+            </form>
+
+        </section>
+
+
+        <!-- Preview -->
+
+        <aside class="schedule-sidebar">
+
+            <div class="card interview-preview">
+
+                <div class="preview-header">
+
+                    <span class="eyebrow">LIVE PREVIEW</span>
+
+                    <span class="preview-dot">
+                        ●
+                    </span>
+
+                </div>
+
+
+                <div class="preview-date">
+
+                    <span id="previewMonth">---</span>
+
+                    <strong id="previewDay">--</strong>
+
+                    <span id="previewWeekday">---</span>
+
+                </div>
+
+
+                <div class="preview-info">
+
+                    <div class="preview-candidate">
+
+                        <div class="small-avatar">
+                            {{ application[0][:1]|upper }}
+                        </div>
+
+                        <div>
+                            <strong>{{ application[0] }}</strong>
+                            <span>{{ application[1] }}</span>
+                        </div>
+
+                    </div>
+
+
+                    <div class="preview-detail">
+
+                        <span class="preview-detail-icon">
+                            ◷
+                        </span>
+
+                        <div>
+                            <small>TIME</small>
+                            <strong id="previewTime">
+                                Select a time
+                            </strong>
+                        </div>
+
+                    </div>
+
+
+                    <div class="preview-detail">
+
+                        <span class="preview-detail-icon">
+                            ↗
+                        </span>
+
+                        <div>
+                            <small>FORMAT</small>
+                            <strong id="previewMode">
+                                Online
+                            </strong>
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <div class="card scheduling-tip">
+
+                <div class="tip-icon">
+                    ✦
+                </div>
+
+                <span class="eyebrow">ATS.AI TIP</span>
+
+                <h3>Keep interviews focused</h3>
+
+                <p>
+                    Give candidates a clear date, time and interview format
+                    so there is no confusion before the meeting.
+                </p>
+
+            </div>
+
+        </aside>
 
     </div>
-
-    <div class="mb-3">
-
-        <label class="form-label">
-            Interview Date
-        </label>
-
-        <input
-            type="date"
-            name="date"
-            class="form-control"
-            required>
-
-    </div>
-
-    <div class="mb-3">
-
-        <label class="form-label">
-            Interview Time
-        </label>
-
-        <input
-            type="time"
-            name="time"
-            class="form-control"
-            required>
-
-    </div>
-
-    <div class="mb-3">
-
-        <label class="form-label">
-            Interview Mode
-        </label>
-
-        <select
-            name="mode"
-            class="form-control">
-
-            <option value="Online">
-                Online
-            </option>
-
-            <option value="Offline">
-                Offline
-            </option>
-
-        </select>
-
-    </div>
-
-    <button
-        type="submit"
-        class="btn btn-success">
-
-        📅 Schedule Interview
-
-    </button>
-
-    <a href="/recruiter_dashboard"
-       class="btn btn-secondary">
-
-        ← Back
-
-    </a>
-
-</form>
-
 
 </div>
 
+
+<style>
+
+/* Layout */
+
+.schedule-layout {
+    display: grid;
+
+    grid-template-columns: minmax(0, 1fr) 300px;
+
+    gap: 20px;
+
+    align-items: start;
+}
+
+
+/* Form */
+
+.schedule-form-card {
+    overflow: hidden;
+}
+
+.schedule-header {
+    padding: 23px 25px;
+
+    margin: 0;
+
+    border-bottom: 1px solid var(--border);
+}
+
+.schedule-header h2 {
+    margin-top: 4px;
+}
+
+.schedule-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+
+    padding: 7px 9px;
+
+    border-radius: 7px;
+
+    background: var(--success-soft);
+    color: var(--success);
+
+    font-size: 9px;
+    font-weight: 700;
+}
+
+.schedule-status span {
+    width: 5px;
+    height: 5px;
+
+    border-radius: 50%;
+
+    background: var(--success);
+}
+
+
+/* Sections */
+
+.schedule-section {
+    padding: 24px 25px;
+
+    border-bottom: 1px solid var(--border);
+}
+
+.section-heading {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+
+    margin-bottom: 18px;
+}
+
+.section-number {
+    width: 32px;
+    height: 32px;
+
+    display: grid;
+    place-items: center;
+
+    border-radius: 9px;
+
+    background: var(--cyan-soft);
+    color: var(--cyan-dark);
+
+    font-size: 10px;
+    font-weight: 800;
+}
+
+.section-heading strong {
+    display: block;
+
+    color: var(--text);
+
+    font-size: 13px;
+}
+
+.section-heading small {
+    display: block;
+
+    margin-top: 3px;
+
+    color: var(--muted);
+
+    font-size: 10px;
+}
+
+
+/* Candidate */
+
+.candidate-preview {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+
+    padding: 13px;
+
+    border: 1px solid var(--border);
+    border-radius: 10px;
+
+    background: var(--surface-2);
+}
+
+.candidate-avatar {
+    width: 40px;
+    height: 40px;
+
+    flex: 0 0 auto;
+
+    display: grid;
+    place-items: center;
+
+    border-radius: 10px;
+
+    background: var(--cyan-soft);
+    color: var(--cyan-dark);
+
+    font-size: 13px;
+    font-weight: 800;
+}
+
+.candidate-info {
+    min-width: 0;
+}
+
+.candidate-info strong {
+    display: block;
+
+    color: var(--text);
+
+    font-size: 12px;
+}
+
+.candidate-info span {
+    display: block;
+
+    margin-top: 3px;
+
+    color: var(--muted);
+
+    font-size: 10px;
+}
+
+.candidate-check {
+    width: 23px;
+    height: 23px;
+
+    display: grid;
+    place-items: center;
+
+    margin-left: auto;
+
+    border-radius: 50%;
+
+    background: var(--success);
+    color: white;
+
+    font-size: 9px;
+}
+
+
+/* Date/time */
+
+.form-grid {
+    display: grid;
+
+    grid-template-columns: 1fr 1fr;
+
+    gap: 16px;
+}
+
+.form-group label {
+    display: block;
+
+    margin-bottom: 7px;
+
+    color: var(--text);
+
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.form-group input {
+    width: 100%;
+    height: 46px;
+
+    box-sizing: border-box;
+
+    padding: 0 12px;
+
+    border: 1px solid var(--border);
+    border-radius: 9px;
+
+    background: var(--surface-2);
+
+    color: var(--text);
+
+    font: inherit;
+    font-size: 12px;
+
+    outline: none;
+
+    transition: .18s ease;
+}
+
+.form-group input:focus {
+    border-color: var(--cyan);
+
+    background: var(--surface);
+
+    box-shadow: 0 0 0 3px var(--cyan-soft);
+}
+
+
+/* Mode */
+
+.mode-options {
+    display: grid;
+
+    grid-template-columns: 1fr 1fr;
+
+    gap: 12px;
+}
+
+.mode-option {
+    cursor: pointer;
+}
+
+.mode-option input {
+    position: absolute;
+
+    opacity: 0;
+    pointer-events: none;
+}
+
+.mode-card {
+    display: flex;
+    align-items: center;
+
+    gap: 10px;
+
+    padding: 13px;
+
+    border: 1px solid var(--border);
+    border-radius: 10px;
+
+    background: var(--surface);
+
+    transition: .18s ease;
+}
+
+.mode-option input:checked + .mode-card {
+    border-color: var(--cyan);
+
+    background: var(--cyan-soft);
+}
+
+.mode-icon {
+    width: 34px;
+    height: 34px;
+
+    flex: 0 0 auto;
+
+    display: grid;
+    place-items: center;
+
+    border-radius: 9px;
+
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.online-icon {
+    background: var(--violet-soft);
+    color: var(--violet);
+}
+
+.office-icon {
+    background: var(--surface-2);
+    color: var(--muted);
+}
+
+.mode-text {
+    flex: 1;
+}
+
+.mode-text strong {
+    display: block;
+
+    color: var(--text);
+
+    font-size: 11px;
+}
+
+.mode-text small {
+    display: block;
+
+    margin-top: 3px;
+
+    color: var(--muted);
+
+    font-size: 9px;
+}
+
+.radio-indicator {
+    width: 12px;
+    height: 12px;
+
+    border: 2px solid #cbd2dc;
+
+    border-radius: 50%;
+
+    box-sizing: border-box;
+}
+
+.mode-option input:checked + .mode-card .radio-indicator {
+    border-color: var(--cyan-dark);
+
+    box-shadow: inset 0 0 0 3px var(--cyan-soft);
+
+    background: var(--cyan-dark);
+}
+
+
+/* Submit */
+
+.schedule-submit {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 20px;
+
+    padding: 21px 25px;
+
+    background: var(--surface-2);
+}
+
+.submit-message {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+}
+
+.submit-icon {
+    width: 29px;
+    height: 29px;
+
+    display: grid;
+    place-items: center;
+
+    border-radius: 8px;
+
+    background: var(--success-soft);
+    color: var(--success);
+
+    font-size: 11px;
+    font-weight: 800;
+}
+
+.submit-message strong {
+    display: block;
+
+    color: var(--text);
+
+    font-size: 10px;
+}
+
+.submit-message p {
+    margin: 3px 0 0;
+
+    color: var(--muted);
+
+    font-size: 9px;
+}
+
+
+/* Sidebar */
+
+.schedule-sidebar {
+    display: flex;
+    flex-direction: column;
+
+    gap: 16px;
+}
+
+
+/* Preview */
+
+.interview-preview {
+    padding: 20px;
+}
+
+.preview-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    margin-bottom: 20px;
+}
+
+.preview-dot {
+    color: var(--success);
+
+    font-size: 9px;
+}
+
+.preview-date {
+    display: grid;
+
+    grid-template-columns: 1fr 1fr;
+
+    column-gap: 10px;
+
+    padding: 15px;
+
+    border-radius: 11px;
+
+    background: var(--navy-900);
+
+    color: white;
+}
+
+.preview-date span:first-child {
+    color: var(--cyan);
+
+    font-size: 9px;
+    font-weight: 800;
+    text-transform: uppercase;
+}
+
+.preview-date strong {
+    grid-row: 1 / 3;
+
+    display: grid;
+    place-items: center;
+
+    font-size: 30px;
+    line-height: 1;
+}
+
+.preview-date span:last-child {
+    align-self: end;
+
+    color: #9aa9bd;
+
+    font-size: 9px;
+    font-weight: 600;
+}
+
+
+/* Preview candidate */
+
+.preview-info {
+    padding-top: 18px;
+}
+
+.preview-candidate {
+    display: flex;
+    align-items: center;
+
+    gap: 9px;
+
+    padding-bottom: 14px;
+
+    border-bottom: 1px solid var(--border);
+}
+
+.small-avatar {
+    width: 34px;
+    height: 34px;
+
+    display: grid;
+    place-items: center;
+
+    border-radius: 9px;
+
+    background: var(--cyan-soft);
+    color: var(--cyan-dark);
+
+    font-size: 11px;
+    font-weight: 800;
+}
+
+.preview-candidate strong {
+    display: block;
+
+    color: var(--text);
+
+    font-size: 11px;
+}
+
+.preview-candidate span {
+    display: block;
+
+    margin-top: 3px;
+
+    color: var(--muted);
+
+    font-size: 9px;
+}
+
+
+/* Preview details */
+
+.preview-detail {
+    display: flex;
+    align-items: center;
+
+    gap: 9px;
+
+    padding: 13px 0;
+
+    border-bottom: 1px solid var(--border);
+}
+
+.preview-detail:last-child {
+    border-bottom: none;
+}
+
+.preview-detail-icon {
+    width: 27px;
+    height: 27px;
+
+    display: grid;
+    place-items: center;
+
+    border-radius: 7px;
+
+    background: var(--surface-2);
+    color: var(--cyan-dark);
+
+    font-size: 10px;
+}
+
+.preview-detail small {
+    display: block;
+
+    color: var(--muted);
+
+    font-size: 7px;
+    font-weight: 800;
+    letter-spacing: .06em;
+}
+
+.preview-detail strong {
+    display: block;
+
+    margin-top: 2px;
+
+    color: var(--text);
+
+    font-size: 10px;
+}
+
+
+/* Tip */
+
+.scheduling-tip {
+    padding: 18px;
+
+    background: #faf9ff;
+
+    border-color: #e5e3ff;
+}
+
+.tip-icon {
+    width: 34px;
+    height: 34px;
+
+    display: grid;
+    place-items: center;
+
+    margin-bottom: 13px;
+
+    border-radius: 9px;
+
+    background: var(--violet-soft);
+    color: var(--violet);
+
+    font-size: 14px;
+}
+
+.scheduling-tip h3 {
+    margin: 6px 0;
+
+    color: var(--text);
+
+    font-size: 13px;
+}
+
+.scheduling-tip p {
+    margin: 0;
+
+    color: var(--muted);
+
+    font-size: 10px;
+    line-height: 1.6;
+}
+
+
+/* Responsive */
+
+@media (max-width: 850px) {
+
+    .schedule-layout {
+        grid-template-columns: 1fr;
+    }
+
+}
+
+@media (max-width: 620px) {
+
+    .form-grid,
+    .mode-options {
+        grid-template-columns: 1fr;
+    }
+
+    .schedule-submit {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .schedule-submit .btn {
+        width: 100%;
+        justify-content: center;
+    }
+
+}
+
+</style>
+
+
+<script>
+
+const dateInput = document.getElementById("interview_date");
+const timeInput = document.getElementById("interview_time");
+
+const previewMonth = document.getElementById("previewMonth");
+const previewDay = document.getElementById("previewDay");
+const previewWeekday = document.getElementById("previewWeekday");
+const previewTime = document.getElementById("previewTime");
+const previewMode = document.getElementById("previewMode");
+
+function updateDatePreview() {
+
+    if (!dateInput.value) {
+        previewMonth.textContent = "---";
+        previewDay.textContent = "--";
+        previewWeekday.textContent = "---";
+        return;
+    }
+
+    const date = new Date(dateInput.value + "T00:00:00");
+
+    previewMonth.textContent =
+        date.toLocaleString("en-US", { month: "short" });
+
+    previewDay.textContent =
+        String(date.getDate()).padStart(2, "0");
+
+    previewWeekday.textContent =
+        date.toLocaleString("en-US", { weekday: "short" });
+}
+
+
+function updateTimePreview() {
+
+    if (!timeInput.value) {
+        previewTime.textContent = "Select a time";
+        return;
+    }
+
+    const [hours, minutes] = timeInput.value.split(":");
+
+    const date = new Date();
+
+    date.setHours(
+        Number(hours),
+        Number(minutes)
+    );
+
+    previewTime.textContent =
+        date.toLocaleTimeString("en-US", {
+            hour: "numeric",
+            minute: "2-digit"
+        });
+}
+
+
+function updateModePreview() {
+
+    const selected =
+        document.querySelector(
+            'input[name="interview_mode"]:checked'
+        );
+
+    previewMode.textContent =
+        selected ? selected.value : "Online";
+}
+
+
+dateInput.addEventListener("change", updateDatePreview);
+timeInput.addEventListener("change", updateTimePreview);
+
+document
+    .querySelectorAll('input[name="interview_mode"]')
+    .forEach(input => {
+        input.addEventListener("change", updateModePreview);
+    });
+
+
+const scheduleForm =
+    document.getElementById("scheduleForm");
+
+const scheduleButton =
+    document.getElementById("scheduleButton");
+
+if (scheduleForm) {
+
+    scheduleForm.addEventListener("submit", function() {
+
+        scheduleButton.disabled = true;
+
+        scheduleButton.innerHTML =
+            "Scheduling interview <span>...</span>";
+
+    });
+
+}
+
+</script>
+
 {% endblock %}
+

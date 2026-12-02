@@ -1,88 +1,889 @@
-{% extends 'base.html' %}
+
+{% extends "base.html" %}
+
+{% block title %}Interviews | ATS.AI{% endblock %}
+{% block page_heading %}Interviews{% endblock %}
 
 {% block content %}
 
-<div class="glass-card">
+<div class="interviews-page">
 
-<h2>📅 Scheduled Interviews</h2>
+    <!-- Header -->
 
-<p style="color:#94a3b8;">
-    Manage and track all scheduled candidate interviews.
-</p>
+    <div class="page-intro">
+        <div>
+            <span class="eyebrow">INTERVIEW MANAGEMENT</span>
+            <h1>Interviews</h1>
+            <p>Keep track of scheduled interviews and upcoming candidate conversations.</p>
+        </div>
+
+        {% if session.get('role') == 'recruiter' %}
+        <a href="{{ url_for('recruiter_dashboard') }}" class="btn btn-primary">
+            Candidate Pipeline
+            <span>→</span>
+        </a>
+        {% else %}
+        <a href="{{ url_for('jobs') }}" class="btn btn-primary">
+            Find Jobs
+            <span>→</span>
+        </a>
+        {% endif %}
+    </div>
 
 
-</div>
+    <!-- Summary -->
 
-<br>
+    <div class="interview-stats">
 
-<div class="glass-card">
+        <div class="card interview-stat">
+
+            <div class="stat-symbol cyan-symbol">
+                ◷
+            </div>
+
+            <div>
+                <span>SCHEDULED</span>
+                <strong>{{ interviews|length }}</strong>
+                <small>Interview records</small>
+            </div>
+
+        </div>
 
 
-<table class="table table-hover">
+        <div class="card interview-stat">
 
-    <thead>
+            <div class="stat-symbol violet-symbol">
+                ▣
+            </div>
 
-        <tr>
+            <div>
+                <span>FORMAT</span>
+                <strong>Flexible</strong>
+                <small>Online or in-person</small>
+            </div>
 
-            <th>ID</th>
+        </div>
 
-            <th>Candidate</th>
 
-            <th>Job Title</th>
+        <div class="card interview-stat">
 
-            <th>Date</th>
+            <div class="stat-symbol green-symbol">
+                ✓
+            </div>
 
-            <th>Time</th>
+            <div>
+                <span>STATUS</span>
+                <strong>Active</strong>
+                <small>Scheduling system ready</small>
+            </div>
 
-            <th>Mode</th>
+        </div>
 
-        </tr>
+    </div>
 
-    </thead>
 
-    <tbody>
+    <!-- Main content -->
 
-        {% for interview in interviews %}
+    <div class="interview-layout">
 
-        <tr>
+        <!-- Interview List -->
 
-            <td>{{ interview[0] }}</td>
+        <section class="card interview-list-card">
 
-            <td>{{ interview[1] }}</td>
+            <div class="card-header interview-list-header">
 
-            <td>{{ interview[2] }}</td>
+                <div>
+                    <span class="eyebrow">SCHEDULE</span>
+                    <h2>Interview calendar</h2>
+                    <p>Review your scheduled candidate interviews.</p>
+                </div>
 
-            <td>{{ interview[3] }}</td>
+                <span class="interview-count">
+                    {{ interviews|length }}
+                    {% if interviews|length == 1 %}
+                        interview
+                    {% else %}
+                        interviews
+                    {% endif %}
+                </span>
 
-            <td>{{ interview[4] }}</td>
+            </div>
 
-            <td>
 
-                {% if interview[5] == "Online" %}
+            {% if interviews %}
 
-                    <span class="badge bg-success">
-                        {{ interview[5] }}
-                    </span>
+            <div class="interview-list">
 
+                {% for interview in interviews %}
+
+                {% set candidate = interview[1] %}
+                {% set job_title = interview[2] %}
+                {% set interview_date = interview[3] %}
+                {% set interview_time = interview[4] %}
+                {% set interview_mode = interview[5] %}
+
+                <article class="interview-item">
+
+                    <!-- Date -->
+
+                    <div class="date-block">
+
+                        <span class="date-month">
+                            {{ interview_date.strftime('%b') if interview_date else '---' }}
+                        </span>
+
+                        <strong>
+                            {{ interview_date.strftime('%d') if interview_date else '--' }}
+                        </strong>
+
+                        <span class="date-day">
+                            {{ interview_date.strftime('%a') if interview_date else '---' }}
+                        </span>
+
+                    </div>
+
+
+                    <!-- Candidate -->
+
+                    <div class="interview-main">
+
+                        <div class="candidate-line">
+
+                            <div class="candidate-avatar">
+                                {{ candidate[:1]|upper }}
+                            </div>
+
+                            <div class="candidate-details">
+
+                                <strong>{{ candidate }}</strong>
+
+                                <span>{{ job_title }}</span>
+
+                            </div>
+
+                        </div>
+
+
+                        <div class="interview-details">
+
+                            <span>
+                                ◷
+                                {{ interview_time }}
+                            </span>
+
+                            <span>
+                                {% if interview_mode %}
+                                    {{ interview_mode }}
+                                {% else %}
+                                    Interview
+                                {% endif %}
+                            </span>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- Status -->
+
+                    <div class="interview-status">
+
+                        <span class="scheduled-badge">
+                            <span></span>
+                            Scheduled
+                        </span>
+
+                    </div>
+
+                </article>
+
+                {% endfor %}
+
+            </div>
+
+            {% else %}
+
+            <div class="empty-interviews">
+
+                <div class="empty-calendar">
+                    ◷
+                </div>
+
+                <h3>No interviews scheduled</h3>
+
+                <p>
+                    Scheduled candidate interviews will appear here.
+                </p>
+
+                {% if session.get('role') == 'recruiter' %}
+                <a
+                    href="{{ url_for('recruiter_dashboard') }}"
+                    class="btn btn-secondary"
+                >
+                    View Candidates
+                </a>
                 {% else %}
-
-                    <span class="badge bg-primary">
-                        {{ interview[5] }}
-                    </span>
-
+                <a
+                    href="{{ url_for('jobs') }}"
+                    class="btn btn-secondary"
+                >
+                    Explore Jobs
+                </a>
                 {% endif %}
 
-            </td>
+            </div>
 
-        </tr>
+            {% endif %}
 
-        {% endfor %}
+        </section>
 
-    </tbody>
 
-</table>
+        <!-- Right Panel -->
 
+        <aside class="interview-side">
+
+            <div class="card interview-guide">
+
+                <div class="guide-icon">
+                    ✦
+                </div>
+
+                <span class="eyebrow">INTERVIEW WORKFLOW</span>
+
+                <h3>Keep every conversation organized</h3>
+
+                <p>
+                    Use scheduled interviews to keep candidate discussions,
+                    dates and meeting formats in one place.
+                </p>
+
+
+                <div class="workflow">
+
+                    <div class="workflow-step active">
+                        <span>01</span>
+                        <div>
+                            <strong>Shortlist</strong>
+                            <small>Identify suitable candidates.</small>
+                        </div>
+                    </div>
+
+                    <div class="workflow-connector"></div>
+
+                    <div class="workflow-step active">
+                        <span>02</span>
+                        <div>
+                            <strong>Schedule</strong>
+                            <small>Set the interview details.</small>
+                        </div>
+                    </div>
+
+                    <div class="workflow-connector"></div>
+
+                    <div class="workflow-step">
+                        <span>03</span>
+                        <div>
+                            <strong>Interview</strong>
+                            <small>Meet and evaluate the candidate.</small>
+                        </div>
+                    </div>
+
+                    <div class="workflow-connector"></div>
+
+                    <div class="workflow-step">
+                        <span>04</span>
+                        <div>
+                            <strong>Decision</strong>
+                            <small>Move the application forward.</small>
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <div class="card interview-tip">
+
+                <div class="tip-header">
+                    <span class="tip-icon">i</span>
+                    <strong>Recruitment tip</strong>
+                </div>
+
+                <p>
+                    Keep interview details specific so candidates and
+                    recruiters know exactly when and how the conversation
+                    will take place.
+                </p>
+
+            </div>
+
+        </aside>
+
+    </div>
 
 </div>
 
+
+<style>
+
+/* Stats */
+
+.interview-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin-bottom: 20px;
+}
+
+.interview-stat {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    padding: 18px 20px;
+}
+
+.stat-symbol {
+    width: 40px;
+    height: 40px;
+    flex: 0 0 auto;
+
+    display: grid;
+    place-items: center;
+
+    border-radius: 11px;
+
+    font-size: 15px;
+    font-weight: 700;
+}
+
+.cyan-symbol {
+    background: var(--cyan-soft);
+    color: var(--cyan-dark);
+}
+
+.violet-symbol {
+    background: var(--violet-soft);
+    color: var(--violet);
+}
+
+.green-symbol {
+    background: var(--success-soft);
+    color: var(--success);
+}
+
+.interview-stat span {
+    display: block;
+
+    color: var(--muted);
+
+    font-size: 8px;
+    font-weight: 800;
+    letter-spacing: .08em;
+}
+
+.interview-stat strong {
+    display: block;
+
+    margin-top: 4px;
+
+    color: var(--text);
+
+    font-size: 18px;
+}
+
+.interview-stat small {
+    display: block;
+
+    margin-top: 2px;
+
+    color: var(--muted);
+
+    font-size: 10px;
+}
+
+
+/* Layout */
+
+.interview-layout {
+    display: grid;
+
+    grid-template-columns: minmax(0, 1fr) 310px;
+
+    gap: 18px;
+
+    align-items: start;
+}
+
+
+/* List */
+
+.interview-list-card {
+    overflow: hidden;
+}
+
+.interview-list-header {
+    padding: 21px 22px;
+    margin: 0;
+
+    border-bottom: 1px solid var(--border);
+}
+
+.interview-list-header h2 {
+    margin-top: 4px;
+}
+
+.interview-list-header p {
+    margin-top: 4px;
+}
+
+.interview-count {
+    padding: 7px 10px;
+
+    border: 1px solid var(--border);
+    border-radius: 7px;
+
+    color: var(--muted);
+
+    font-size: 10px;
+    font-weight: 700;
+}
+
+
+/* Interview item */
+
+.interview-list {
+    display: flex;
+    flex-direction: column;
+}
+
+.interview-item {
+    display: grid;
+
+    grid-template-columns: 65px minmax(0, 1fr) 105px;
+
+    gap: 17px;
+
+    align-items: center;
+
+    padding: 17px 22px;
+
+    border-bottom: 1px solid var(--border);
+
+    transition: background .16s ease;
+}
+
+.interview-item:last-child {
+    border-bottom: none;
+}
+
+.interview-item:hover {
+    background: var(--surface-2);
+}
+
+
+/* Date */
+
+.date-block {
+    width: 57px;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+
+    padding: 8px 0;
+
+    border: 1px solid var(--border);
+    border-radius: 9px;
+
+    background: var(--surface-2);
+}
+
+.date-month {
+    color: var(--violet);
+
+    font-size: 8px;
+    font-weight: 800;
+    text-transform: uppercase;
+}
+
+.date-block strong {
+    margin: 2px 0;
+
+    color: var(--text);
+
+    font-size: 20px;
+    line-height: 1;
+}
+
+.date-day {
+    color: var(--muted);
+
+    font-size: 8px;
+    font-weight: 700;
+}
+
+
+/* Candidate */
+
+.candidate-line {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+}
+
+.candidate-avatar {
+    width: 38px;
+    height: 38px;
+
+    flex: 0 0 auto;
+
+    display: grid;
+    place-items: center;
+
+    border-radius: 10px;
+
+    background: var(--cyan-soft);
+    color: var(--cyan-dark);
+
+    font-size: 12px;
+    font-weight: 800;
+}
+
+.candidate-details {
+    min-width: 0;
+}
+
+.candidate-details strong {
+    display: block;
+
+    overflow: hidden;
+
+    color: var(--text);
+
+    font-size: 12px;
+
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.candidate-details span {
+    display: block;
+
+    overflow: hidden;
+
+    margin-top: 3px;
+
+    color: var(--muted);
+
+    font-size: 10px;
+
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+
+/* Interview details */
+
+.interview-details {
+    display: flex;
+    gap: 15px;
+
+    margin-top: 8px;
+    margin-left: 49px;
+}
+
+.interview-details span {
+    color: var(--muted);
+
+    font-size: 9px;
+}
+
+.interview-details span:first-child {
+    color: var(--text);
+    font-weight: 600;
+}
+
+
+/* Status */
+
+.interview-status {
+    display: flex;
+    justify-content: flex-end;
+}
+
+.scheduled-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+
+    padding: 6px 8px;
+
+    border-radius: 7px;
+
+    background: var(--success-soft);
+    color: var(--success);
+
+    font-size: 9px;
+    font-weight: 700;
+}
+
+.scheduled-badge span {
+    width: 5px;
+    height: 5px;
+
+    border-radius: 50%;
+
+    background: var(--success);
+}
+
+
+/* Empty */
+
+.empty-interviews {
+    padding: 65px 20px;
+
+    text-align: center;
+}
+
+.empty-calendar {
+    width: 52px;
+    height: 52px;
+
+    display: grid;
+    place-items: center;
+
+    margin: 0 auto 14px;
+
+    border-radius: 13px;
+
+    background: var(--violet-soft);
+    color: var(--violet);
+
+    font-size: 22px;
+}
+
+.empty-interviews h3 {
+    margin: 0;
+
+    font-size: 15px;
+}
+
+.empty-interviews p {
+    margin: 7px 0 18px;
+
+    color: var(--muted);
+
+    font-size: 11px;
+}
+
+
+/* Guide */
+
+.interview-side {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.interview-guide {
+    padding: 21px;
+}
+
+.guide-icon {
+    width: 40px;
+    height: 40px;
+
+    display: grid;
+    place-items: center;
+
+    margin-bottom: 15px;
+
+    border-radius: 11px;
+
+    background: var(--violet-soft);
+    color: var(--violet);
+
+    font-size: 17px;
+}
+
+.interview-guide h3 {
+    margin: 6px 0 6px;
+
+    font-size: 15px;
+    line-height: 1.4;
+}
+
+.interview-guide > p {
+    margin: 0 0 21px;
+
+    color: var(--muted);
+
+    font-size: 10px;
+    line-height: 1.6;
+}
+
+
+/* Workflow */
+
+.workflow {
+    display: flex;
+    flex-direction: column;
+}
+
+.workflow-step {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+}
+
+.workflow-step > span {
+    width: 27px;
+    height: 27px;
+
+    flex: 0 0 auto;
+
+    display: grid;
+    place-items: center;
+
+    border: 1px solid var(--border);
+    border-radius: 7px;
+
+    background: var(--surface-2);
+
+    color: #9aa5b5;
+
+    font-size: 8px;
+    font-weight: 800;
+}
+
+.workflow-step.active > span {
+    background: var(--cyan-soft);
+    border-color: transparent;
+    color: var(--cyan-dark);
+}
+
+.workflow-step strong {
+    display: block;
+
+    color: var(--text);
+
+    font-size: 10px;
+}
+
+.workflow-step small {
+    display: block;
+
+    margin-top: 3px;
+
+    color: var(--muted);
+
+    font-size: 9px;
+}
+
+.workflow-connector {
+    width: 1px;
+    height: 14px;
+
+    margin-left: 13px;
+
+    background: var(--border);
+}
+
+
+/* Tip */
+
+.interview-tip {
+    padding: 16px 17px;
+
+    background: var(--surface-2);
+}
+
+.tip-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.tip-icon {
+    width: 20px;
+    height: 20px;
+
+    display: grid;
+    place-items: center;
+
+    border-radius: 50%;
+
+    background: white;
+    color: var(--cyan-dark);
+
+    font-size: 9px;
+    font-weight: 800;
+}
+
+.tip-header strong {
+    color: var(--text);
+
+    font-size: 10px;
+}
+
+.interview-tip p {
+    margin: 8px 0 0;
+
+    color: var(--muted);
+
+    font-size: 9px;
+    line-height: 1.6;
+}
+
+
+/* Responsive */
+
+@media (max-width: 900px) {
+
+    .interview-stats {
+        grid-template-columns: 1fr;
+    }
+
+    .interview-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .interview-side {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+    }
+
+}
+
+@media (max-width: 650px) {
+
+    .interview-side {
+        display: flex;
+    }
+
+    .interview-item {
+        grid-template-columns: 55px minmax(0, 1fr);
+        gap: 12px;
+    }
+
+    .interview-status {
+        display: none;
+    }
+
+    .date-block {
+        width: 50px;
+    }
+
+    .interview-details {
+        margin-left: 0;
+        flex-wrap: wrap;
+        gap: 8px 12px;
+    }
+
+}
+
+</style>
+
 {% endblock %}
+

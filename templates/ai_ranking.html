@@ -1,188 +1,830 @@
-{% extends 'base.html' %}
+
+{% extends "base.html" %}
+
+{% block title %}AI Candidate Ranking | ATS.AI{% endblock %}
+{% block page_heading %}AI Candidate Ranking{% endblock %}
 
 {% block content %}
 
-<style>
-
-.ranking-card{
-    border:none;
-    border-radius:18px;
-    overflow:hidden;
-    box-shadow:0 12px 30px rgba(0,0,0,.12);
-}
-
-.ranking-header{
-    background:linear-gradient(135deg,#4f46e5,#7c3aed);
-    color:white;
-    padding:22px;
-}
-
-.ranking-header h2{
-    margin:0;
-    font-weight:600;
-}
-
-.ranking-header p{
-    margin:5px 0 0;
-    opacity:.9;
-}
-
-.table{
-    margin-bottom:0;
-}
-
-.table th{
-    background:#f4f3ff;
-    color:#4f46e5;
-    font-weight:600;
-}
-
-.table td,
-.table th{
-    vertical-align:middle;
-    padding:16px;
-}
-
-.table tbody tr:hover{
-    background:#f9f7ff;
-    transition:.3s;
-}
-
-.rank{
-    font-size:22px;
-    font-weight:bold;
-}
-
-.badge-score{
-    background:linear-gradient(135deg,#4f46e5,#7c3aed);
-    color:white;
-    padding:8px 15px;
-    border-radius:20px;
-    font-size:14px;
-}
-
-.progress{
-    height:10px;
-    border-radius:20px;
-    background:#ecebff;
-}
-
-.progress-bar{
-    background:linear-gradient(90deg,#4f46e5,#7c3aed);
-}
-
-.resume-link{
-    text-decoration:none;
-    color:#4f46e5;
-    font-weight:600;
-}
-
-.resume-link:hover{
-    color:#7c3aed;
-}
-
-</style>
-
-<div class="card ranking-card">
-
-    <div class="ranking-header">
-        <h2>
-            🤖 AI Candidate Ranking
-        </h2>
-
-        <p>
-            Candidates ranked automatically based on AI resume analysis.
-        </p>
+<div class="page-intro ranking-intro">
+    <div>
+        <span class="eyebrow">INTELLIGENT SCREENING</span>
+        <h1>AI Candidate Ranking</h1>
+        <p>Prioritize candidates using their resume screening scores.</p>
     </div>
 
-    <div class="card-body">
+    <div class="ai-status">
+        <span class="status-dot"></span>
+        AI Screening Active
+    </div>
+</div>
 
-        <div class="table-responsive">
 
-            <table class="table align-middle">
+<!-- AI Overview -->
 
-                <thead>
+<div class="ranking-overview">
 
-                <tr>
+    <div class="card overview-card primary-overview">
+        <div class="overview-icon">✦</div>
 
-                    <th>Rank</th>
-                    <th>Candidate</th>
-                    <th>Resume</th>
-                    <th width="250">AI Score</th>
-
-                </tr>
-
-                </thead>
-
-                <tbody>
-
-                {% for candidate in candidates %}
-
-                <tr>
-
-                    <td class="rank">
-
-                        {% if loop.index == 1 %}
-                        🥇
-                        {% elif loop.index == 2 %}
-                        🥈
-                        {% elif loop.index == 3 %}
-                        🥉
-                        {% else %}
-                        #{{ loop.index }}
-                        {% endif %}
-
-                    </td>
-
-                    <td>
-
-                        <strong>{{ candidate[0] }}</strong>
-
-                    </td>
-
-                    <td>
-
-                        <a href="#" class="resume-link">
-                            📄 {{ candidate[1] }}
-                        </a>
-
-                    </td>
-
-                    <td>
-
-                        <div class="d-flex justify-content-between mb-2">
-
-                            <span class="badge-score">
-                                {{ candidate[2] }}%
-                            </span>
-
-                        </div>
-
-                        <div class="progress">
-
-                            <div
-                                class="progress-bar"
-                                role="progressbar"
-                                style="width: {{ candidate[2] }}%;">
-
-                            </div>
-
-                        </div>
-
-                    </td>
-
-                </tr>
-
-                {% endfor %}
-
-                </tbody>
-
-            </table>
-
+        <div>
+            <span class="overview-label">RANKING ENGINE</span>
+            <h2>Resume Match Analysis</h2>
+            <p>
+                Candidates are automatically ordered from highest to lowest
+                screening score.
+            </p>
         </div>
+    </div>
 
+    <div class="card mini-stat">
+        <span class="mini-stat-label">CANDIDATES</span>
+        <strong>{{ resumes|length }}</strong>
+        <small>Resumes analyzed</small>
+    </div>
+
+    <div class="card mini-stat">
+        <span class="mini-stat-label">TOP SCORE</span>
+
+        {% if resumes %}
+            <strong>{{ resumes[0][2] }}%</strong>
+        {% else %}
+            <strong>—</strong>
+        {% endif %}
+
+        <small>Highest match</small>
     </div>
 
 </div>
 
+
+<!-- Ranking -->
+
+<div class="card ranking-card">
+
+    <div class="card-header ranking-header">
+
+        <div>
+            <span class="eyebrow">AI RESULTS</span>
+            <h2>Candidate leaderboard</h2>
+            <p>Review the strongest candidates first.</p>
+        </div>
+
+        <span class="result-count">
+            {{ resumes|length }} candidate{% if resumes|length != 1 %}s{% endif %}
+        </span>
+
+    </div>
+
+
+    {% if resumes %}
+
+    <div class="candidate-list">
+
+        {% for resume in resumes %}
+
+        {% set score = resume[2] %}
+        {% set candidate_name = resume[0] %}
+        {% set filename = resume[1] %}
+
+        <div class="candidate-row">
+
+            <!-- Rank -->
+
+            <div class="candidate-rank">
+                {% if loop.index <= 3 %}
+                    <span class="rank-top">{{ "%02d"|format(loop.index) }}</span>
+                {% else %}
+                    <span>{{ "%02d"|format(loop.index) }}</span>
+                {% endif %}
+            </div>
+
+
+            <!-- Candidate -->
+
+            <div class="candidate-identity">
+
+                <div class="candidate-avatar">
+                    {{ candidate_name[:1]|upper }}
+                </div>
+
+                <div class="candidate-info">
+                    <strong>{{ candidate_name }}</strong>
+
+                    <span>
+                        Resume
+                        {% if filename %}
+                            · {{ filename }}
+                        {% endif %}
+                    </span>
+                </div>
+
+            </div>
+
+
+            <!-- Match -->
+
+            <div class="match-column">
+
+                <div class="match-top">
+                    <span>AI MATCH</span>
+
+                    <strong class="
+                        {% if score >= 85 %}
+                            score-excellent
+                        {% elif score >= 70 %}
+                            score-good
+                        {% else %}
+                            score-low
+                        {% endif %}
+                    ">
+                        {{ score }}%
+                    </strong>
+                </div>
+
+                <div class="score-track">
+                    <div
+                        class="score-fill
+                        {% if score >= 85 %}
+                            excellent
+                        {% elif score >= 70 %}
+                            good
+                        {% else %}
+                            low
+                        {% endif %}"
+                        style="width: {{ score }}%;"
+                    ></div>
+                </div>
+
+            </div>
+
+
+            <!-- Match label -->
+
+            <div class="match-label">
+
+                {% if score >= 90 %}
+                    <span class="match-badge excellent-badge">
+                        Strong Match
+                    </span>
+                {% elif score >= 80 %}
+                    <span class="match-badge good-badge">
+                        Good Match
+                    </span>
+                {% elif score >= 70 %}
+                    <span class="match-badge average-badge">
+                        Potential Match
+                    </span>
+                {% else %}
+                    <span class="match-badge low-badge">
+                        Low Match
+                    </span>
+                {% endif %}
+
+            </div>
+
+
+            <!-- Actions -->
+
+            <div class="candidate-actions">
+
+                <a
+                    href="{{ url_for('view_resume', filename=filename) }}"
+                    class="icon-action"
+                    title="View resume"
+                >
+                    ↗
+                </a>
+
+                <a
+                    href="{{ url_for('download_resume', filename=filename) }}"
+                    class="icon-action"
+                    title="Download resume"
+                >
+                    ↓
+                </a>
+
+            </div>
+
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+    {% else %}
+
+    <!-- Empty state -->
+
+    <div class="empty-ranking">
+
+        <div class="empty-icon">
+            ✦
+        </div>
+
+        <h3>No candidates analyzed yet</h3>
+
+        <p>
+            Candidate resume scores will appear here once resumes
+            have been uploaded to the system.
+        </p>
+
+        <a
+            href="{{ url_for('view_resumes') }}"
+            class="btn btn-primary"
+        >
+            View Resumes
+            <span>→</span>
+        </a>
+
+    </div>
+
+    {% endif %}
+
+</div>
+
+
+<!-- AI Explanation -->
+
+<div class="ai-explanation">
+
+    <div class="explanation-icon">i</div>
+
+    <div>
+        <strong>How AI ranking works</strong>
+
+        <p>
+            Candidates are displayed according to their screening score.
+            Higher scores indicate stronger alignment with the current
+            resume screening criteria.
+        </p>
+    </div>
+
+</div>
+
+
+<style>
+
+.ranking-intro {
+    align-items: center;
+}
+
+.ai-status {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    padding: 8px 12px;
+
+    border-radius: 8px;
+
+    background: var(--success-soft);
+    color: var(--success);
+
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.status-dot {
+    width: 7px;
+    height: 7px;
+
+    border-radius: 50%;
+    background: var(--success);
+
+    box-shadow: 0 0 0 4px rgba(34, 197, 94, .10);
+}
+
+
+/* Overview */
+
+.ranking-overview {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 190px 190px;
+    gap: 16px;
+    margin-bottom: 20px;
+}
+
+.primary-overview {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 22px;
+}
+
+.overview-icon {
+    width: 46px;
+    height: 46px;
+
+    flex: 0 0 auto;
+
+    display: grid;
+    place-items: center;
+
+    border-radius: 12px;
+
+    background: var(--violet-soft);
+    color: var(--violet);
+
+    font-size: 21px;
+}
+
+.overview-label,
+.mini-stat-label {
+    display: block;
+
+    color: var(--muted);
+
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: .09em;
+}
+
+.primary-overview h2 {
+    margin: 4px 0 4px;
+
+    font-size: 17px;
+}
+
+.primary-overview p {
+    margin: 0;
+
+    color: var(--muted);
+
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.mini-stat {
+    padding: 20px;
+}
+
+.mini-stat strong {
+    display: block;
+
+    margin-top: 8px;
+
+    font-size: 25px;
+    letter-spacing: -.04em;
+}
+
+.mini-stat small {
+    display: block;
+
+    margin-top: 3px;
+
+    color: var(--muted);
+    font-size: 11px;
+}
+
+
+/* Ranking card */
+
+.ranking-card {
+    overflow: hidden;
+}
+
+.ranking-header {
+    padding: 22px 24px;
+
+    margin: 0;
+
+    border-bottom: 1px solid var(--border);
+}
+
+.ranking-header h2 {
+    margin: 4px 0 3px;
+}
+
+.ranking-header p {
+    margin: 0;
+
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.result-count {
+    padding: 7px 10px;
+
+    border: 1px solid var(--border);
+    border-radius: 7px;
+
+    color: var(--muted);
+
+    font-size: 11px;
+    font-weight: 700;
+}
+
+
+/* Candidate rows */
+
+.candidate-list {
+    display: flex;
+    flex-direction: column;
+}
+
+.candidate-row {
+    display: grid;
+
+    grid-template-columns:
+        50px
+        minmax(210px, 1.3fr)
+        minmax(180px, 1fr)
+        125px
+        75px;
+
+    align-items: center;
+
+    gap: 15px;
+
+    min-height: 82px;
+
+    padding: 14px 24px;
+
+    border-bottom: 1px solid var(--border);
+
+    transition: background .18s ease;
+}
+
+.candidate-row:last-child {
+    border-bottom: none;
+}
+
+.candidate-row:hover {
+    background: var(--surface-2);
+}
+
+
+/* Rank */
+
+.candidate-rank {
+    color: #a0aabd;
+
+    font-size: 12px;
+    font-weight: 800;
+}
+
+.rank-top {
+    color: var(--violet);
+}
+
+
+/* Identity */
+
+.candidate-identity {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+
+    min-width: 0;
+}
+
+.candidate-avatar {
+    width: 38px;
+    height: 38px;
+
+    flex: 0 0 auto;
+
+    display: grid;
+    place-items: center;
+
+    border-radius: 10px;
+
+    background: var(--cyan-soft);
+    color: var(--cyan-dark);
+
+    font-size: 13px;
+    font-weight: 800;
+}
+
+.candidate-info {
+    min-width: 0;
+}
+
+.candidate-info strong {
+    display: block;
+
+    overflow: hidden;
+
+    color: var(--text);
+
+    font-size: 13px;
+
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.candidate-info span {
+    display: block;
+
+    overflow: hidden;
+
+    margin-top: 4px;
+
+    color: var(--muted);
+
+    font-size: 10px;
+
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+
+/* Score */
+
+.match-column {
+    min-width: 0;
+}
+
+.match-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    margin-bottom: 7px;
+}
+
+.match-top span {
+    color: var(--muted);
+
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: .07em;
+}
+
+.match-top strong {
+    font-size: 13px;
+}
+
+.score-excellent {
+    color: var(--success);
+}
+
+.score-good {
+    color: var(--cyan-dark);
+}
+
+.score-low {
+    color: var(--danger);
+}
+
+.score-track {
+    width: 100%;
+    height: 6px;
+
+    overflow: hidden;
+
+    border-radius: 10px;
+
+    background: #edf0f5;
+}
+
+.score-fill {
+    height: 100%;
+
+    border-radius: inherit;
+
+    transition: width .5s ease;
+}
+
+.score-fill.excellent {
+    background: var(--success);
+}
+
+.score-fill.good {
+    background: var(--cyan);
+}
+
+.score-fill.low {
+    background: var(--danger);
+}
+
+
+/* Match badge */
+
+.match-badge {
+    display: inline-flex;
+
+    align-items: center;
+
+    padding: 6px 9px;
+
+    border-radius: 6px;
+
+    font-size: 10px;
+    font-weight: 700;
+}
+
+.excellent-badge {
+    background: var(--success-soft);
+    color: var(--success);
+}
+
+.good-badge {
+    background: var(--cyan-soft);
+    color: var(--cyan-dark);
+}
+
+.average-badge {
+    background: var(--warning-soft);
+    color: var(--warning);
+}
+
+.low-badge {
+    background: var(--danger-soft);
+    color: var(--danger);
+}
+
+
+/* Actions */
+
+.candidate-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 6px;
+}
+
+.icon-action {
+    width: 31px;
+    height: 31px;
+
+    display: grid;
+    place-items: center;
+
+    border: 1px solid var(--border);
+    border-radius: 7px;
+
+    background: var(--surface);
+
+    color: var(--muted);
+
+    font-size: 14px;
+    text-decoration: none;
+
+    transition: .18s ease;
+}
+
+.icon-action:hover {
+    border-color: var(--cyan);
+    color: var(--cyan-dark);
+    background: var(--cyan-soft);
+}
+
+
+/* Empty state */
+
+.empty-ranking {
+    padding: 65px 25px;
+
+    text-align: center;
+}
+
+.empty-icon {
+    width: 54px;
+    height: 54px;
+
+    display: grid;
+    place-items: center;
+
+    margin: 0 auto 15px;
+
+    border-radius: 14px;
+
+    background: var(--violet-soft);
+    color: var(--violet);
+
+    font-size: 22px;
+}
+
+.empty-ranking h3 {
+    margin: 0;
+
+    font-size: 16px;
+}
+
+.empty-ranking p {
+    max-width: 430px;
+
+    margin: 8px auto 20px;
+
+    color: var(--muted);
+
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+
+/* Explanation */
+
+.ai-explanation {
+    display: flex;
+
+    align-items: flex-start;
+
+    gap: 11px;
+
+    margin-top: 16px;
+
+    padding: 15px 17px;
+
+    border: 1px solid #e6e3ff;
+    border-radius: 10px;
+
+    background: #faf9ff;
+}
+
+.explanation-icon {
+    width: 22px;
+    height: 22px;
+
+    flex: 0 0 auto;
+
+    display: grid;
+    place-items: center;
+
+    border-radius: 50%;
+
+    background: var(--violet-soft);
+    color: var(--violet);
+
+    font-size: 11px;
+    font-weight: 800;
+}
+
+.ai-explanation strong {
+    display: block;
+
+    color: var(--text);
+
+    font-size: 11px;
+}
+
+.ai-explanation p {
+    margin: 4px 0 0;
+
+    color: var(--muted);
+
+    font-size: 11px;
+    line-height: 1.55;
+}
+
+
+/* Responsive */
+
+@media (max-width: 1000px) {
+
+    .ranking-overview {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .primary-overview {
+        grid-column: 1 / -1;
+    }
+
+    .candidate-row {
+        grid-template-columns:
+            40px
+            minmax(180px, 1fr)
+            minmax(150px, 1fr)
+            110px
+            65px;
+    }
+
+}
+
+@media (max-width: 760px) {
+
+    .ranking-overview {
+        grid-template-columns: 1fr;
+    }
+
+    .primary-overview {
+        grid-column: auto;
+    }
+
+    .candidate-row {
+        grid-template-columns: 38px 1fr auto;
+        gap: 10px;
+
+        padding: 15px;
+    }
+
+    .match-column {
+        grid-column: 2 / -1;
+    }
+
+    .match-label {
+        display: none;
+    }
+
+    .candidate-actions {
+        grid-column: 3;
+        grid-row: 1;
+    }
+
+}
+
+</style>
+
 {% endblock %}
+

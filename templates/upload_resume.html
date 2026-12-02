@@ -1,70 +1,978 @@
-{% extends 'base.html' %}
+
+{% extends "base.html" %}
+
+{% block title %}My Resume | ATS.AI{% endblock %}
+{% block page_heading %}My Resume{% endblock %}
 
 {% block content %}
 
-<div class="glass-card">
+<div class="resume-page">
 
-<div class="text-center mb-4">
+    <!-- Header -->
 
-    <h2>📄 Upload Your Resume</h2>
+    <div class="page-intro">
+        <div>
+            <span class="eyebrow">CANDIDATE PROFILE</span>
+            <h1>My Resume</h1>
+            <p>Upload your latest resume to keep your candidate profile ready.</p>
+        </div>
 
-    <p style="color:#94a3b8;">
-        Upload your latest resume to improve your chances of getting shortlisted.
-    </p>
-
-</div>
-
-<form method="POST" enctype="multipart/form-data">
-
-    <div class="mb-4">
-
-        <label class="form-label">
-            Resume File (PDF/DOCX)
-        </label>
-
-        <input
-            type="file"
-            name="resume"
-            class="form-control"
-            accept=".pdf,.doc,.docx"
-            required>
-
-    </div>
-
-    <div class="glass-card mb-4">
-
-        <h5>📌 Resume Tips</h5>
-
-        <ul>
-            <li>Include your latest contact information.</li>
-            <li>Highlight technical skills and projects.</li>
-            <li>Keep your resume ATS-friendly.</li>
-            <li>Use PDF format for best compatibility.</li>
-        </ul>
-
-    </div>
-
-    <div class="d-flex gap-2">
-
-        <button
-            type="submit"
-            class="btn btn-success">
-
-            🚀 Upload Resume
-
-        </button>
-
-        <a href="/dashboard"
-           class="btn btn-secondary">
-
-            ← Back to Dashboard
-
+        <a href="{{ url_for('jobs') }}" class="btn btn-primary">
+            Explore Jobs
+            <span>→</span>
         </a>
+    </div>
+
+
+    <div class="resume-layout">
+
+        <!-- Upload -->
+
+        <section class="card upload-card">
+
+            <div class="card-header upload-header">
+
+                <div>
+                    <span class="eyebrow">RESUME UPLOAD</span>
+                    <h2>Add your resume</h2>
+                    <p>Use a recent PDF or document that represents your experience.</p>
+                </div>
+
+                <div class="upload-status">
+                    <span></span>
+                    Profile Ready
+                </div>
+
+            </div>
+
+
+            <form
+                method="POST"
+                action="{{ url_for('upload_resume') }}"
+                enctype="multipart/form-data"
+                id="resumeForm"
+            >
+
+                <div class="drop-zone" id="dropZone">
+
+                    <input
+                        type="file"
+                        name="resume"
+                        id="resume"
+                        accept=".pdf,.doc,.docx"
+                        required
+                    >
+
+                    <div class="upload-icon">
+                        ↑
+                    </div>
+
+                    <h3 id="uploadTitle">
+                        Drop your resume here
+                    </h3>
+
+                    <p id="uploadText">
+                        or click anywhere in this area to browse files
+                    </p>
+
+                    <span class="file-types">
+                        PDF, DOC or DOCX · Max recommended size 10 MB
+                    </span>
+
+                </div>
+
+
+                <div class="selected-file" id="selectedFile">
+
+                    <div class="file-icon">
+                        PDF
+                    </div>
+
+                    <div class="file-information">
+
+                        <strong id="fileName">
+                            Resume
+                        </strong>
+
+                        <span id="fileSize">
+                            File selected
+                        </span>
+
+                    </div>
+
+                    <button
+                        type="button"
+                        class="remove-file"
+                        id="removeFile"
+                    >
+                        ×
+                    </button>
+
+                </div>
+
+
+                <div class="upload-actions">
+
+                    <div class="upload-note">
+                        <span>i</span>
+
+                        <p>
+                            Uploading a new resume creates a new screening
+                            record for your profile.
+                        </p>
+                    </div>
+
+                    <button
+                        type="submit"
+                        class="btn btn-primary"
+                        id="uploadButton"
+                    >
+                        Upload Resume
+                        <span>→</span>
+                    </button>
+
+                </div>
+
+            </form>
+
+        </section>
+
+
+        <!-- AI panel -->
+
+        <aside class="resume-sidebar">
+
+            <div class="card ai-resume-card">
+
+                <div class="ai-resume-icon">
+                    ✦
+                </div>
+
+                <span class="eyebrow">ATS.AI SCREENING</span>
+
+                <h2>Make your resume work harder</h2>
+
+                <p>
+                    A clear, structured resume helps recruiters quickly
+                    understand your experience and skills.
+                </p>
+
+
+                <div class="resume-checklist">
+
+                    <div class="check-item">
+                        <span>✓</span>
+                        <strong>Clear job experience</strong>
+                    </div>
+
+                    <div class="check-item">
+                        <span>✓</span>
+                        <strong>Relevant technical skills</strong>
+                    </div>
+
+                    <div class="check-item">
+                        <span>✓</span>
+                        <strong>Readable formatting</strong>
+                    </div>
+
+                    <div class="check-item">
+                        <span>✓</span>
+                        <strong>Recent information</strong>
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <div class="card resume-security">
+
+                <div class="security-icon">
+                    ✓
+                </div>
+
+                <div>
+                    <strong>Before you upload</strong>
+
+                    <p>
+                        Check that your file is the latest version and
+                        does not contain unnecessary personal information.
+                    </p>
+                </div>
+
+            </div>
+
+        </aside>
 
     </div>
 
-</form>
+
+    <!-- Resume workflow -->
+
+    <section class="card resume-process">
+
+        <div class="process-heading">
+            <span class="eyebrow">WHAT HAPPENS NEXT</span>
+            <h2>Your resume journey</h2>
+        </div>
+
+        <div class="process-steps">
+
+            <div class="process-step active">
+
+                <div class="process-number">
+                    01
+                </div>
+
+                <div>
+                    <strong>Upload</strong>
+                    <span>Add your latest resume.</span>
+                </div>
+
+            </div>
+
+
+            <div class="process-line"></div>
+
+
+            <div class="process-step">
+
+                <div class="process-number">
+                    02
+                </div>
+
+                <div>
+                    <strong>Screen</strong>
+                    <span>Your resume enters the screening workflow.</span>
+                </div>
+
+            </div>
+
+
+            <div class="process-line"></div>
+
+
+            <div class="process-step">
+
+                <div class="process-number">
+                    03
+                </div>
+
+                <div>
+                    <strong>Match</strong>
+                    <span>Recruiters can review candidate relevance.</span>
+                </div>
+
+            </div>
+
+
+            <div class="process-line"></div>
+
+
+            <div class="process-step">
+
+                <div class="process-number">
+                    04
+                </div>
+
+                <div>
+                    <strong>Connect</strong>
+                    <span>Move forward when selected.</span>
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
 
 </div>
+
+
+<style>
+
+/* Layout */
+
+.resume-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 310px;
+    gap: 20px;
+    align-items: start;
+}
+
+
+/* Upload card */
+
+.upload-card {
+    overflow: hidden;
+}
+
+.upload-header {
+    padding: 23px 25px;
+    margin: 0;
+    border-bottom: 1px solid var(--border);
+}
+
+.upload-header h2 {
+    margin-top: 4px;
+}
+
+.upload-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+
+    padding: 7px 9px;
+
+    border-radius: 7px;
+
+    background: var(--success-soft);
+    color: var(--success);
+
+    font-size: 9px;
+    font-weight: 700;
+}
+
+.upload-status span {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--success);
+}
+
+
+/* Drop zone */
+
+.drop-zone {
+    position: relative;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    min-height: 245px;
+
+    margin: 25px;
+
+    padding: 25px;
+
+    border: 1.5px dashed #cbd5df;
+    border-radius: 13px;
+
+    background: var(--surface-2);
+
+    text-align: center;
+
+    cursor: pointer;
+
+    transition: .2s ease;
+}
+
+.drop-zone:hover,
+.drop-zone.dragging {
+    border-color: var(--cyan);
+    background: var(--cyan-soft);
+}
+
+.drop-zone input {
+    position: absolute;
+
+    inset: 0;
+
+    width: 100%;
+    height: 100%;
+
+    opacity: 0;
+
+    cursor: pointer;
+}
+
+.upload-icon {
+    width: 52px;
+    height: 52px;
+
+    display: grid;
+    place-items: center;
+
+    margin-bottom: 15px;
+
+    border-radius: 14px;
+
+    background: white;
+    color: var(--cyan-dark);
+
+    box-shadow: 0 2px 8px rgba(15, 30, 50, .05);
+
+    font-size: 22px;
+    font-weight: 700;
+}
+
+.drop-zone h3 {
+    margin: 0;
+
+    color: var(--text);
+
+    font-size: 15px;
+}
+
+.drop-zone p {
+    margin: 6px 0 10px;
+
+    color: var(--muted);
+
+    font-size: 11px;
+}
+
+.file-types {
+    color: #9aa5b5;
+
+    font-size: 9px;
+}
+
+
+/* Selected file */
+
+.selected-file {
+    display: none;
+
+    align-items: center;
+
+    gap: 11px;
+
+    margin: -10px 25px 25px;
+
+    padding: 12px;
+
+    border: 1px solid var(--border);
+    border-radius: 10px;
+
+    background: var(--surface-2);
+}
+
+.selected-file.show {
+    display: flex;
+}
+
+.file-icon {
+    width: 38px;
+    height: 38px;
+
+    display: grid;
+    place-items: center;
+
+    border-radius: 9px;
+
+    background: var(--danger-soft);
+    color: var(--danger);
+
+    font-size: 8px;
+    font-weight: 800;
+}
+
+.file-information {
+    min-width: 0;
+    flex: 1;
+}
+
+.file-information strong {
+    display: block;
+
+    overflow: hidden;
+
+    color: var(--text);
+
+    font-size: 11px;
+
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.file-information span {
+    display: block;
+
+    margin-top: 3px;
+
+    color: var(--muted);
+
+    font-size: 9px;
+}
+
+.remove-file {
+    width: 27px;
+    height: 27px;
+
+    border: 1px solid var(--border);
+    border-radius: 7px;
+
+    background: white;
+    color: var(--muted);
+
+    cursor: pointer;
+
+    font-size: 17px;
+    line-height: 1;
+}
+
+.remove-file:hover {
+    color: var(--danger);
+    border-color: var(--danger);
+}
+
+
+/* Actions */
+
+.upload-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 20px;
+
+    padding: 18px 25px;
+
+    background: var(--surface-2);
+
+    border-top: 1px solid var(--border);
+}
+
+.upload-note {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.upload-note > span {
+    width: 19px;
+    height: 19px;
+
+    flex: 0 0 auto;
+
+    display: grid;
+    place-items: center;
+
+    border-radius: 50%;
+
+    background: white;
+    color: var(--cyan-dark);
+
+    font-size: 9px;
+    font-weight: 800;
+}
+
+.upload-note p {
+    margin: 0;
+
+    max-width: 330px;
+
+    color: var(--muted);
+
+    font-size: 9px;
+    line-height: 1.5;
+}
+
+
+/* Sidebar */
+
+.resume-sidebar {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.ai-resume-card {
+    padding: 21px;
+
+    background: var(--navy-900);
+
+    color: white;
+
+    border-color: var(--navy-900);
+}
+
+.ai-resume-icon {
+    width: 40px;
+    height: 40px;
+
+    display: grid;
+    place-items: center;
+
+    margin-bottom: 15px;
+
+    border-radius: 11px;
+
+    background: rgba(22, 199, 217, .13);
+    border: 1px solid rgba(22, 199, 217, .2);
+
+    color: var(--cyan);
+
+    font-size: 17px;
+}
+
+.ai-resume-card .eyebrow {
+    color: #92a3b8;
+}
+
+.ai-resume-card h2 {
+    margin: 6px 0 7px;
+
+    color: white;
+
+    font-size: 16px;
+    line-height: 1.4;
+}
+
+.ai-resume-card > p {
+    margin: 0;
+
+    color: #aebbd0;
+
+    font-size: 10px;
+    line-height: 1.6;
+}
+
+
+/* Checklist */
+
+.resume-checklist {
+    display: flex;
+    flex-direction: column;
+
+    gap: 10px;
+
+    margin-top: 20px;
+
+    padding-top: 17px;
+
+    border-top: 1px solid rgba(255,255,255,.09);
+}
+
+.check-item {
+    display: flex;
+    align-items: center;
+
+    gap: 8px;
+}
+
+.check-item span {
+    width: 18px;
+    height: 18px;
+
+    display: grid;
+    place-items: center;
+
+    border-radius: 5px;
+
+    background: rgba(22,199,217,.11);
+
+    color: var(--cyan);
+
+    font-size: 9px;
+}
+
+.check-item strong {
+    color: #dbe5ef;
+
+    font-size: 9px;
+}
+
+
+/* Security */
+
+.resume-security {
+    display: flex;
+    align-items: flex-start;
+
+    gap: 9px;
+
+    padding: 15px;
+
+    background: var(--surface-2);
+}
+
+.security-icon {
+    width: 25px;
+    height: 25px;
+
+    flex: 0 0 auto;
+
+    display: grid;
+    place-items: center;
+
+    border-radius: 7px;
+
+    background: var(--success-soft);
+    color: var(--success);
+
+    font-size: 10px;
+    font-weight: 800;
+}
+
+.resume-security strong {
+    display: block;
+
+    color: var(--text);
+
+    font-size: 10px;
+}
+
+.resume-security p {
+    margin: 4px 0 0;
+
+    color: var(--muted);
+
+    font-size: 9px;
+    line-height: 1.5;
+}
+
+
+/* Process */
+
+.resume-process {
+    margin-top: 18px;
+    padding: 21px 23px;
+}
+
+.process-heading h2 {
+    margin: 4px 0 20px;
+
+    font-size: 15px;
+}
+
+.process-steps {
+    display: flex;
+    align-items: center;
+}
+
+.process-step {
+    display: flex;
+    align-items: center;
+
+    gap: 9px;
+
+    flex: 1;
+}
+
+.process-number {
+    width: 31px;
+    height: 31px;
+
+    flex: 0 0 auto;
+
+    display: grid;
+    place-items: center;
+
+    border: 1px solid var(--border);
+    border-radius: 8px;
+
+    background: var(--surface-2);
+
+    color: #9aa5b5;
+
+    font-size: 8px;
+    font-weight: 800;
+}
+
+.process-step.active .process-number {
+    border-color: transparent;
+
+    background: var(--cyan-soft);
+    color: var(--cyan-dark);
+}
+
+.process-step strong {
+    display: block;
+
+    color: var(--text);
+
+    font-size: 10px;
+}
+
+.process-step span {
+    display: block;
+
+    margin-top: 3px;
+
+    color: var(--muted);
+
+    font-size: 8px;
+    line-height: 1.4;
+}
+
+.process-line {
+    width: 35px;
+    height: 1px;
+
+    margin: 0 8px;
+
+    background: var(--border);
+}
+
+
+/* Responsive */
+
+@media (max-width: 850px) {
+
+    .resume-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .process-steps {
+        flex-wrap: wrap;
+        gap: 14px;
+    }
+
+    .process-step {
+        min-width: 40%;
+    }
+
+    .process-line {
+        display: none;
+    }
+
+}
+
+@media (max-width: 600px) {
+
+    .drop-zone {
+        margin: 18px;
+        min-height: 210px;
+    }
+
+    .upload-actions {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .upload-actions .btn {
+        width: 100%;
+        justify-content: center;
+    }
+
+    .process-step {
+        min-width: 100%;
+    }
+
+}
+
+</style>
+
+
+<script>
+
+const fileInput = document.getElementById("resume");
+const dropZone = document.getElementById("dropZone");
+
+const selectedFile = document.getElementById("selectedFile");
+const fileName = document.getElementById("fileName");
+const fileSize = document.getElementById("fileSize");
+
+const uploadTitle = document.getElementById("uploadTitle");
+const uploadText = document.getElementById("uploadText");
+
+const removeFile = document.getElementById("removeFile");
+
+const uploadForm = document.getElementById("resumeForm");
+const uploadButton = document.getElementById("uploadButton");
+
+
+function showFile(file) {
+
+    if (!file) {
+        return;
+    }
+
+    fileName.textContent = file.name;
+
+    const sizeMB = file.size / (1024 * 1024);
+
+    fileSize.textContent =
+        sizeMB < 1
+            ? Math.round(file.size / 1024) + " KB"
+            : sizeMB.toFixed(2) + " MB";
+
+    selectedFile.classList.add("show");
+
+    uploadTitle.textContent = "Resume selected";
+    uploadText.textContent = "Your file is ready to upload";
+
+    dropZone.classList.add("dragging");
+}
+
+
+fileInput.addEventListener("change", function() {
+
+    if (this.files.length > 0) {
+        showFile(this.files[0]);
+    }
+
+});
+
+
+dropZone.addEventListener("dragover", function(event) {
+
+    event.preventDefault();
+
+    dropZone.classList.add("dragging");
+
+});
+
+
+dropZone.addEventListener("dragleave", function() {
+
+    dropZone.classList.remove("dragging");
+
+});
+
+
+dropZone.addEventListener("drop", function(event) {
+
+    event.preventDefault();
+
+    dropZone.classList.remove("dragging");
+
+    const files = event.dataTransfer.files;
+
+    if (files.length > 0) {
+
+        fileInput.files = files;
+
+        showFile(files[0]);
+
+    }
+
+});
+
+
+removeFile.addEventListener("click", function() {
+
+    fileInput.value = "";
+
+    selectedFile.classList.remove("show");
+
+    uploadTitle.textContent = "Drop your resume here";
+    uploadText.textContent =
+        "or click anywhere in this area to browse files";
+
+    dropZone.classList.remove("dragging");
+
+});
+
+
+if (uploadForm) {
+
+    uploadForm.addEventListener("submit", function() {
+
+        uploadButton.disabled = true;
+
+        uploadButton.innerHTML =
+            "Uploading resume <span>...</span>";
+
+    });
+
+}
+
+</script>
 
 {% endblock %}
+

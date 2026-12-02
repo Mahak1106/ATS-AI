@@ -1,337 +1,748 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-<title>ATS Register</title>
+{% extends "base.html" %}
 
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+{% block title %}Create Account | ATS.AI{% endblock %}
 
+{% block page_heading %}Create Account{% endblock %}
+
+{% block extra_css %}
 <style>
+    body.auth-page .sidebar,
+    body.auth-page .topbar {
+        display: none;
+    }
 
-*{
-    margin:0;
-    padding:0;
-    box-sizing:border-box;
-    font-family:'Poppins',sans-serif;
-}
+    body.auth-page .main {
+        margin-left: 0;
+        min-height: 100vh;
+        padding: 0;
+    }
 
-body{
-    height:100vh;
-    display:flex;
-    justify-content:center;
-    align-items:center;
-    background:linear-gradient(135deg,#4f46e5,#7c3aed,#9333ea);
-    overflow:hidden;
-}
+    .register-page {
+        min-height: 100vh;
+        display: grid;
+        grid-template-columns: minmax(520px, 1.05fr) minmax(420px, 0.95fr);
+        background: var(--page);
+    }
 
-body::before{
-    content:"";
-    position:absolute;
-    width:320px;
-    height:320px;
-    border-radius:50%;
-    background:rgba(255,255,255,.15);
-    top:-80px;
-    left:-80px;
-}
+    /* LEFT */
+    .register-form-side {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 45px;
+    }
 
-body::after{
-    content:"";
-    position:absolute;
-    width:280px;
-    height:280px;
-    border-radius:50%;
-    background:rgba(255,255,255,.1);
-    bottom:-70px;
-    right:-70px;
-}
+    .register-card {
+        width: min(450px, 100%);
+    }
 
-.register-box{
+    .register-logo {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        color: var(--text);
+        font-size: 19px;
+        font-weight: 850;
+        margin-bottom: 48px;
+    }
 
-    width:420px;
-    padding:40px;
-    border-radius:20px;
-    background:rgba(255,255,255,.15);
-    backdrop-filter:blur(15px);
-    color:white;
-    box-shadow:0 15px 35px rgba(0,0,0,.25);
-    animation:fade .8s ease;
+    .register-mark {
+        width: 34px;
+        height: 34px;
+        border-radius: 9px;
+        display: grid;
+        place-items: center;
+        background: linear-gradient(
+            135deg,
+            var(--cyan),
+            var(--violet)
+        );
+        color: white;
+        font-size: 13px;
+        font-weight: 900;
+    }
 
-}
+    .register-heading {
+        margin-bottom: 26px;
+    }
 
-@keyframes fade{
+    .register-heading h1 {
+        margin: 0 0 8px;
+        color: var(--text);
+        font-size: 30px;
+        letter-spacing: -0.8px;
+    }
 
-from{
-opacity:0;
-transform:translateY(40px);
-}
+    .register-heading p {
+        margin: 0;
+        color: var(--muted);
+        font-size: 14px;
+        line-height: 1.55;
+    }
 
-to{
-opacity:1;
-transform:translateY(0);
-}
+    .register-form {
+        display: grid;
+        gap: 16px;
+    }
 
-}
+    .field {
+        display: grid;
+        gap: 7px;
+    }
 
-.logo{
+    .field label {
+        color: var(--text);
+        font-size: 12px;
+        font-weight: 750;
+    }
 
-text-align:center;
-font-size:55px;
-margin-bottom:10px;
+    .field-wrap {
+        position: relative;
+    }
 
-}
+    .field-icon {
+        position: absolute;
+        left: 13px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: var(--muted);
+        font-size: 13px;
+        pointer-events: none;
+    }
 
-h2{
+    .field input,
+    .field select {
+        width: 100%;
+        height: 46px;
+        box-sizing: border-box;
+        border: 1px solid var(--border);
+        border-radius: 9px;
+        background: var(--surface);
+        color: var(--text);
+        font-family: inherit;
+        font-size: 13px;
+        outline: none;
+        transition: 0.18s ease;
+    }
 
-text-align:center;
-margin-bottom:5px;
+    .field input {
+        padding: 0 14px 0 38px;
+    }
 
-}
+    .field select {
+        padding: 0 36px 0 38px;
+        appearance: none;
+        cursor: pointer;
+    }
 
-.subtitle{
+    .select-wrap::after {
+        content: "⌄";
+        position: absolute;
+        right: 14px;
+        top: 50%;
+        transform: translateY(-55%);
+        color: var(--muted);
+        pointer-events: none;
+        font-size: 13px;
+    }
 
-text-align:center;
-font-size:14px;
-margin-bottom:25px;
-color:#e6e6e6;
+    .field input:focus,
+    .field select:focus {
+        border-color: var(--cyan);
+        box-shadow: 0 0 0 3px rgba(22, 199, 217, 0.10);
+    }
 
-}
+    .name-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+    }
 
-.input-group{
+    .password-wrap input {
+        padding-right: 62px;
+    }
 
-position:relative;
-margin-bottom:18px;
+    .password-toggle {
+        position: absolute;
+        right: 10px;
+        top: 50%;
+        transform: translateY(-50%);
+        border: 0;
+        background: transparent;
+        color: var(--muted);
+        font-family: inherit;
+        font-size: 11px;
+        font-weight: 700;
+        cursor: pointer;
+        padding: 5px;
+    }
 
-}
+    .password-toggle:hover {
+        color: var(--text);
+    }
 
-.input-group input,
-.input-group select{
+    .password-strength {
+        margin-top: 7px;
+        display: none;
+    }
 
-width:100%;
-padding:13px 45px;
-border:none;
-outline:none;
-border-radius:10px;
-background:rgba(255,255,255,.18);
-color:white;
-font-size:15px;
+    .strength-bar {
+        height: 4px;
+        border-radius: 99px;
+        background: #e9edf2;
+        overflow: hidden;
+    }
 
-}
+    .strength-progress {
+        height: 100%;
+        width: 0;
+        border-radius: inherit;
+        transition: width 0.2s ease;
+    }
 
-.input-group input::placeholder{
+    .strength-text {
+        margin-top: 5px;
+        font-size: 10px;
+        color: var(--muted);
+    }
 
-color:#ddd;
+    .terms {
+        display: flex;
+        align-items: flex-start;
+        gap: 8px;
+        margin-top: 2px;
+        color: var(--muted);
+        font-size: 11px;
+        line-height: 1.5;
+    }
 
-}
+    .terms input {
+        margin-top: 2px;
+        accent-color: var(--cyan-dark);
+    }
 
-.input-group select{
+    .terms a {
+        color: var(--text);
+        font-weight: 700;
+        text-decoration: none;
+    }
 
-appearance:none;
-cursor:pointer;
+    .terms a:hover {
+        color: var(--cyan-dark);
+    }
 
-}
+    .register-submit {
+        height: 47px;
+        border: 0;
+        border-radius: 9px;
+        background: var(--navy-900);
+        color: white;
+        font-family: inherit;
+        font-size: 13px;
+        font-weight: 800;
+        cursor: pointer;
+        transition: 0.18s ease;
+        margin-top: 3px;
+    }
 
-.input-group option{
+    .register-submit:hover {
+        background: var(--navy-800);
+        transform: translateY(-1px);
+        box-shadow: 0 7px 18px rgba(8, 17, 31, 0.15);
+    }
 
-color:black;
+    .register-submit:disabled {
+        opacity: 0.55;
+        cursor: not-allowed;
+        transform: none;
+        box-shadow: none;
+    }
 
-}
+    .signin-box {
+        margin-top: 21px;
+        padding: 14px 16px;
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        background: var(--surface);
+        text-align: center;
+    }
 
-.input-group i:first-child{
+    .signin-box p {
+        display: inline;
+        margin: 0;
+        color: var(--muted);
+        font-size: 12px;
+    }
 
-position:absolute;
-left:15px;
-top:15px;
-color:white;
+    .signin-box a {
+        margin-left: 4px;
+        color: var(--text);
+        font-size: 12px;
+        font-weight: 800;
+        text-decoration: none;
+    }
 
-}
+    .signin-box a:hover {
+        color: var(--cyan-dark);
+    }
 
-.eye{
+    /* RIGHT BRAND */
+    .register-brand {
+        background: var(--navy-950);
+        color: white;
+        padding: 48px;
+        position: relative;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+    }
 
-position:absolute;
-right:15px;
-top:15px;
-cursor:pointer;
+    .register-brand::before {
+        content: "";
+        position: absolute;
+        width: 470px;
+        height: 470px;
+        border-radius: 50%;
+        border: 1px solid rgba(22, 199, 217, 0.14);
+        right: -230px;
+        top: -80px;
+    }
 
-}
+    .register-brand::after {
+        content: "";
+        position: absolute;
+        width: 300px;
+        height: 300px;
+        border-radius: 50%;
+        border: 1px solid rgba(112, 103, 240, 0.15);
+        left: -130px;
+        bottom: -120px;
+    }
 
-.arrow{
+    .brand-inner {
+        position: relative;
+        z-index: 1;
+        max-width: 470px;
+    }
 
-position:absolute;
-right:15px;
-top:15px;
-pointer-events:none;
+    .brand-logo {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 20px;
+        font-weight: 850;
+        margin-bottom: 85px;
+    }
 
-}
+    .brand-mark {
+        width: 36px;
+        height: 36px;
+        border-radius: 10px;
+        background: linear-gradient(
+            135deg,
+            var(--cyan),
+            var(--violet)
+        );
+        display: grid;
+        place-items: center;
+        font-size: 14px;
+        font-weight: 900;
+    }
 
-button{
+    .brand-eyebrow {
+        color: #73dce5;
+        text-transform: uppercase;
+        letter-spacing: 1.6px;
+        font-size: 11px;
+        font-weight: 800;
+        margin-bottom: 15px;
+    }
 
-width:100%;
-padding:13px;
-border:none;
-border-radius:10px;
-background:white;
-color:#6d28d9;
-font-size:16px;
-font-weight:bold;
-cursor:pointer;
-transition:.3s;
+    .brand-inner h2 {
+        margin: 0;
+        font-size: clamp(30px, 3.4vw, 45px);
+        line-height: 1.08;
+        letter-spacing: -1.4px;
+    }
 
-}
+    .brand-inner > p {
+        color: #9eabbd;
+        font-size: 14px;
+        line-height: 1.7;
+        margin: 19px 0 30px;
+        max-width: 410px;
+    }
 
-button:hover{
+    /* Role cards */
+    .role-preview {
+        display: grid;
+        gap: 10px;
+    }
 
-background:#ede9fe;
-transform:translateY(-2px);
+    .role-card {
+        display: flex;
+        align-items: center;
+        gap: 13px;
+        padding: 13px 14px;
+        border: 1px solid rgba(255,255,255,0.08);
+        border-radius: 10px;
+        background: rgba(255,255,255,0.035);
+    }
 
-}
+    .role-icon {
+        width: 35px;
+        height: 35px;
+        border-radius: 9px;
+        display: grid;
+        place-items: center;
+        background: rgba(22,199,217,0.10);
+        color: var(--cyan);
+        font-size: 12px;
+        font-weight: 850;
+    }
 
-.footer{
+    .role-card:last-child .role-icon {
+        background: rgba(112,103,240,0.11);
+        color: #aaa4ff;
+    }
 
-margin-top:20px;
-text-align:center;
-font-size:14px;
+    .role-card strong {
+        display: block;
+        color: #e7edf5;
+        font-size: 12px;
+        margin-bottom: 3px;
+    }
 
-}
+    .role-card span {
+        color: #77859a;
+        font-size: 10px;
+    }
 
-.footer a{
+    @media (max-width: 900px) {
+        .register-page {
+            grid-template-columns: 1fr;
+        }
 
-color:white;
-font-weight:bold;
-text-decoration:none;
+        .register-brand {
+            display: none;
+        }
 
-}
+        .register-form-side {
+            min-height: 100vh;
+            padding: 28px 20px;
+        }
 
-.footer a:hover{
+        .register-logo {
+            justify-content: center;
+            margin-bottom: 42px;
+        }
+    }
 
-text-decoration:underline;
+    @media (max-width: 500px) {
+        .register-form-side {
+            padding: 23px 17px;
+        }
 
-}
+        .name-row {
+            grid-template-columns: 1fr;
+            gap: 16px;
+        }
 
+        .register-heading h1 {
+            font-size: 27px;
+        }
+    }
 </style>
+{% endblock %}
 
-</head>
+{% block content %}
 
-<body>
+<div class="register-page">
 
-<div class="register-box">
+    <!-- Registration form -->
+    <section class="register-form-side">
 
-<div class="logo">
-<i class="fa-solid fa-user-plus"></i>
+        <div class="register-card">
+
+            <div class="register-logo">
+                <div class="register-mark">A</div>
+                <span>ATS.AI</span>
+            </div>
+
+            <div class="register-heading">
+                <h1>Create your account</h1>
+                <p>
+                    Set up your ATS.AI workspace and start managing
+                    your recruitment workflow.
+                </p>
+            </div>
+
+            <form
+                method="POST"
+                action="{{ url_for('register') }}"
+                class="register-form"
+                id="registerForm"
+            >
+
+                <div class="field">
+                    <label for="name">Full name</label>
+
+                    <div class="field-wrap">
+                        <span class="field-icon">●</span>
+
+                        <input
+                            type="text"
+                            id="name"
+                            name="name"
+                            placeholder="Enter your full name"
+                            autocomplete="name"
+                            required
+                        >
+                    </div>
+                </div>
+
+                <div class="field">
+                    <label for="email">Email address</label>
+
+                    <div class="field-wrap">
+                        <span class="field-icon">@</span>
+
+                        <input
+                            type="email"
+                            id="email"
+                            name="email"
+                            placeholder="you@example.com"
+                            autocomplete="email"
+                            required
+                        >
+                    </div>
+                </div>
+
+                <div class="field">
+                    <label for="password">Password</label>
+
+                    <div class="field-wrap password-wrap">
+                        <span class="field-icon">●</span>
+
+                        <input
+                            type="password"
+                            id="password"
+                            name="password"
+                            placeholder="Create a password"
+                            autocomplete="new-password"
+                            minlength="6"
+                            required
+                        >
+
+                        <button
+                            type="button"
+                            class="password-toggle"
+                            id="togglePassword"
+                        >
+                            Show
+                        </button>
+                    </div>
+
+                    <div class="password-strength" id="passwordStrength">
+                        <div class="strength-bar">
+                            <div
+                                class="strength-progress"
+                                id="strengthProgress"
+                            ></div>
+                        </div>
+
+                        <div
+                            class="strength-text"
+                            id="strengthText"
+                        >
+                            Password strength
+                        </div>
+                    </div>
+                </div>
+
+                <div class="field">
+
+                    <label for="role">Account type</label>
+
+                    <div class="field-wrap select-wrap">
+                        <span class="field-icon">◆</span>
+
+                        <select
+                            id="role"
+                            name="role"
+                            required
+                        >
+                            <option value="" selected disabled>
+                                Select account type
+                            </option>
+
+                            <option value="candidate">
+                                Candidate
+                            </option>
+
+                            <option value="recruiter">
+                                Recruiter
+                            </option>
+                        </select>
+                    </div>
+
+                </div>
+
+                <label class="terms">
+                    <input
+                        type="checkbox"
+                        id="terms"
+                        required
+                    >
+
+                    <span>
+                        I agree to use ATS.AI responsibly and understand
+                        that my account information will be stored for
+                        recruitment workflow purposes.
+                    </span>
+                </label>
+
+                <button
+                    type="submit"
+                    class="register-submit"
+                    id="registerButton"
+                    disabled
+                >
+                    Create ATS.AI account
+                </button>
+
+            </form>
+
+            <div class="signin-box">
+                <p>Already have an account?</p>
+
+                <a href="{{ url_for('login') }}">
+                    Sign in →
+                </a>
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- Brand panel -->
+    <section class="register-brand">
+
+        <div class="brand-inner">
+
+            <div class="brand-logo">
+                <div class="brand-mark">A</div>
+                <span>ATS.AI</span>
+            </div>
+
+            <div class="brand-eyebrow">
+                One workspace. Better hiring.
+            </div>
+
+            <h2>
+                Build a hiring process
+                that moves with you.
+            </h2>
+
+            <p>
+                Whether you're applying for your next opportunity
+                or managing a growing candidate pipeline, ATS.AI
+                keeps the workflow structured and easy to follow.
+            </p>
+
+            <div class="role-preview">
+
+                <div class="role-card">
+                    <div class="role-icon">HR</div>
+
+                    <div>
+                        <strong>Recruiter workspace</strong>
+                        <span>
+                            Jobs · Candidates · AI matching · Interviews
+                        </span>
+                    </div>
+                </div>
+
+                <div class="role-card">
+                    <div class="role-icon">C</div>
+
+                    <div>
+                        <strong>Candidate workspace</strong>
+                        <span>
+                            Discover roles · Apply · Resume · Interviews
+                        </span>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
 </div>
 
-<h2>Create Account</h2>
-<p class="subtitle">Join ATS Recruitment Platform</p>
+{% endblock %}
 
-<form method="POST">
-
-<div class="input-group">
-
-<i class="fa-solid fa-user"></i>
-
-<input
-type="text"
-name="name"
-placeholder="Full Name"
-required>
-
-</div>
-
-<div class="input-group">
-
-<i class="fa-solid fa-envelope"></i>
-
-<input
-type="email"
-name="email"
-placeholder="Email Address"
-required>
-
-</div>
-
-<div class="input-group">
-
-<i class="fa-solid fa-lock"></i>
-
-<input
-type="password"
-id="password"
-name="password"
-placeholder="Password"
-required>
-
-<i class="fa-solid fa-eye eye" onclick="togglePassword()"></i>
-
-</div>
-
-<div class="input-group">
-
-<i class="fa-solid fa-user-tag"></i>
-
-<select name="role">
-
-<option value="candidate">Candidate</option>
-
-<option value="recruiter">Recruiter</option>
-
-</select>
-
-<i class="fa-solid fa-chevron-down arrow"></i>
-
-</div>
-
-<button type="submit">
-
-<i class="fa-solid fa-user-check"></i>
- Register
-
-</button>
-
-</form>
-
-<div class="footer">
-
-Already have an account?
-
-<a href="/login">Login</a>
-
-</div>
-
-</div>
-
+{% block extra_js %}
 <script>
+    const passwordInput = document.getElementById("password");
+    const togglePassword = document.getElementById("togglePassword");
 
-function togglePassword(){
+    const terms = document.getElementById("terms");
+    const registerButton = document.getElementById("registerButton");
 
-let password=document.getElementById("password");
+    const strengthBox = document.getElementById("passwordStrength");
+    const strengthProgress = document.getElementById("strengthProgress");
+    const strengthText = document.getElementById("strengthText");
 
-let icon=document.querySelector(".eye");
+    /* Show / hide password */
+    togglePassword.addEventListener("click", function () {
+        const isPassword = passwordInput.type === "password";
 
-if(password.type==="password"){
+        passwordInput.type = isPassword ? "text" : "password";
+        togglePassword.textContent = isPassword ? "Hide" : "Show";
+    });
 
-password.type="text";
+    /* Password strength */
+    passwordInput.addEventListener("input", function () {
+        const value = passwordInput.value;
 
-icon.classList.remove("fa-eye");
+        if (!value) {
+            strengthBox.style.display = "none";
+            strengthProgress.style.width = "0";
+            return;
+        }
 
-icon.classList.add("fa-eye-slash");
+        strengthBox.style.display = "block";
 
-}
+        let score = 0;
 
-else{
+        if (value.length >= 6) score++;
+        if (value.length >= 10) score++;
+        if (/[A-Z]/.test(value)) score++;
+        if (/[0-9]/.test(value)) score++;
+        if (/[^A-Za-z0-9]/.test(value)) score++;
 
-password.type="password";
+        const percentage = Math.min(score * 20, 100);
 
-icon.classList.remove("fa-eye-slash");
+        strengthProgress.style.width = percentage + "%";
 
-icon.classList.add("fa-eye");
+        if (score <= 1) {
+            strengthText.textContent = "Weak password";
+        } else if (score <= 3) {
+            strengthText.textContent = "Moderate password";
+        } else {
+            strengthText.textContent = "Strong password";
+        }
+    });
 
-}
-
-}
-
+    /* Enable submit only after terms are accepted */
+    terms.addEventListener("change", function () {
+        registerButton.disabled = !terms.checked;
+    });
 </script>
+{% endblock %}
 
-</body>
-</html>
